@@ -181,7 +181,11 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
     assert.ok(parseFloat(await plate.evaluate(el=>getComputedStyle(el,'::before').transitionDuration))>0);
     assert.equal(await preview.locator('img').evaluate(el=>getComputedStyle(el).transform),'none');
     if (output) await preview.screenshot({path:join(output,'paper-hover.png')});
-    await preview.click(); await pointerPage.getByRole('button',{name:'Close figure',exact:true}).click();
+    await preview.click();
+    // A remote original may still be downloading when the close button appears.
+    await pointerPage.locator('.figure-viewer img').evaluate(el => el.decode());
+    await pointerPage.locator('.figure-viewer [data-zoom]:enabled').waitFor();
+    await pointerPage.getByRole('button',{name:'Close figure',exact:true}).click();
     await pointerPage.mouse.move(0,0); assert.ok(await preview.evaluate(el=>el.hasAttribute('data-inspected')));
     if (output) await preview.screenshot({path:join(output,'paper-inspected.png')});
     await pointerPage.close(); console.log('PASS pointer edge feedback and inspected frame');
