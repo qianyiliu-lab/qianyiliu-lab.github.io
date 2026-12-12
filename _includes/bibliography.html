@@ -16,7 +16,7 @@
     {% assign takeaway = paper.takeaway | strip %}
     {% if takeaway != empty %}<p class="paper-takeaway">{{ takeaway | escape }}</p>{% endif %}
     <div class="paper-links">
-      {% if doi != empty %}<a href="https://doi.org/{{ doi | escape }}">DOI</a>{% endif %}
+      {% if doi != empty %}<a href="https://doi.org/{{ doi | escape }}">DOI {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
       {% if paper.workflow %}<a href="{{ paper.workflow | escape }}">Study workflow</a>{% endif %}
       {% assign resources = 'PDF,Code,Data,BibTeX' | split: ',' %}
       {% for label in resources %}
@@ -24,7 +24,7 @@
         {% assign url = paper[key] | strip %}
         {% if url != empty %}<a href="{{ url | relative_url | escape }}">{{ label }}</a>{% endif %}
       {% endfor %}
-      {% if doi != empty and paper.status != 'Under Review' %}<button type="button" class="paper-ask" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="chat" %} Ask about this paper<span class="sr-only">: {{ paper.title | escape }}</span></button>{% endif %}
+      {% if doi != empty and paper.status != 'Under Review' %}<button type="button" class="paper-ask" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %} Ask about this paper<span class="sr-only">: {{ paper.title | escape }}</span></button>{% endif %}
       {% if scholar_id != empty %}<span data-scholar-id="{{ scholar_id | escape }}">Citations unavailable</span>{% endif %}
     </div>
   </div>
@@ -42,7 +42,8 @@
       </span>
       <span class="paper-figure-bar">
         {% if label != empty %}<strong>{{ label | escape }}</strong>{% endif %}
-        <span class="paper-original-label">Open original {% include academic-icon.html name="arrow-right" %}</span>
+        <span class="figure-viewed">Viewed</span>
+        <span class="paper-original-label">View figure {% include academic-icon.html name="expand" %}</span>
       </span>
     </a>
     {% if caption != empty or source != empty or credit != empty or license != empty or license_url != empty %}

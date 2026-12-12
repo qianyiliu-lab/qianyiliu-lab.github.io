@@ -83,7 +83,8 @@
     for (const course of document.querySelectorAll('#teaching .course')) {
       add('teaching',content(course,'h3'),content(course,'p'),'teaching assistant courses TA');
     }
-    section('cv','Curriculum vitae','p','resume CV education degree');
+    const degrees = Array.from(document.querySelectorAll('#cv .degree'), el => el.innerText.replace(/\s*\n\s*/g, ', '));
+    add('cv','Curriculum vitae',degrees.join('. '),'resume CV education degree');
     return catalogue = list;
   }
   const aliases = [

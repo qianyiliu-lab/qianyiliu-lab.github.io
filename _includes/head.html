@@ -12,7 +12,8 @@
 
 <!-- For all browsers -->
 {% if page.layout == "profile" %}
-<link rel="stylesheet" href="{{ '/assets/css/profile.css' | relative_url }}?v=interaction2">
+<link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/assets/css/profile.css' | relative_url }}?v=geo1">
 {% else %}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 {% endif %}

@@ -10,7 +10,7 @@ const {chromium} = require('playwright');
   if (output) await mkdir(output,{recursive:true});
   const browser = await chromium.launch({channel:process.env.QA_BROWSER || 'msedge'});
   try {
-    for (const width of [320,390,768,961,1024,1440]) {
+    for (const width of [320,390,768,961,1024,1440,2560]) {
       const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
       await page.route('https://*.workers.dev/**',route=>route.abort());
       await page.goto(url.split('#')[0]+'#biography');
@@ -19,6 +19,9 @@ const {chromium} = require('playwright');
       assert.ok((await lead.innerText()).startsWith('I '));
       assert.ok(await lead.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>parseFloat(getComputedStyle(el.nextElementSibling).fontSize)));
       assert.ok((await detail.boundingBox()).y >= (await lead.boundingBox()).y+(await lead.boundingBox()).height);
+      if (width<=700) {
+        assert.ok((await lead.boundingBox()).y>=(await bio.locator('img').boundingBox()).y+(await bio.locator('img').boundingBox()).height,'portrait does not squeeze the lead');
+      }
       assert.ok(await bio.locator('.profile-links a').count()===5);
       assert.ok(await page.locator('.news li').count()>0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'body fits at '+width);
@@ -41,11 +44,11 @@ const {chromium} = require('playwright');
         const target = page.locator(hash); assert.ok(await target.isVisible());
         assert.ok((await target.boundingBox()).y>=(await page.locator('.mast').boundingBox()).height-1);
       }
-      if (width===320 || width===768) {
-        await page.evaluate(()=>document.documentElement.style.fontSize='200%');
-        assert.ok(await bio.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'bio reflows with large type');
-        assert.ok(await page.locator('#awards-news').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      }
+      await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+      assert.ok(await bio.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'bio reflows with large type');
+      assert.ok(await page.locator('#awards-news').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.ok(await page.locator('.nav-row').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'header reflows with large type at '+width);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal page scroll at 200%');
       console.log('PASS biography, anchors and navigation at '+width+'px'); await page.close();
     }
   } finally { await browser.close(); }

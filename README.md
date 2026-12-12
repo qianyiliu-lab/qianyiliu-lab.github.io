@@ -17,6 +17,7 @@ The site is based on the AcadHomepage template and remains a static Jekyll site 
 - `_data/projects.yml` - project entries, methods, outputs, and resource links.
 - `_data/news.yml` - awards and news items.
 - `_data/teaching.yml` - teaching assistant entries.
+- `_data/education.yml` - degree history shared by the CV summary and local Q&A search.
 - `images/qianyi-liu-profile.jpg` - public profile photo.
 - `assets/pdf/Qianyi_Liu_CV.pdf` - downloadable CV.
 
@@ -24,7 +25,11 @@ The site is based on the AcadHomepage template and remains a static Jekyll site 
 
 The cover compares two north-up views of Barry Arm, Alaska. **Satellite** contains modified Copernicus Sentinel data (2024): the [19 July Sentinel-2B true-colour scene](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_6VVN_20240719_0_L2A) reprojected and compressed for the web. **Terrain** uses the [USGS 3DEP historical 1 arc-second elevation tile n62w149](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/historical/n62w149/USGS_1_n62w149_20171229.tif) with 100 m contours. Both use the same 1920 x 1080 grid, approximate NAD83 coordinates, scale and responsive crop. These are different measurements and acquisition dates, not a time series, a hazard prediction or a claim of fieldwork at this site.
 
-The views dissolve on a seven-second cycle while visible. Choosing a layer pauses playback. Reduced motion and data-saver preferences disable automatic playback initially; without JavaScript the satellite view and attribution remain. All images are hosted locally; no map API or visitor key is needed. To rebuild:
+At the top of the page, a curtain switches layers every seven seconds. While playing, scrolling through the cover moves the curtain across the same registered coastline; scrolling back restores the starting layer. Pause holds the current split; choosing Satellite or Terrain locks that layer. Reduced motion disables both effects; data saver starts paused. Without JavaScript the terrain image and its credit remain. The north arrow denotes geographic north. The two-tone scale uses the 10 m display grid at the map centre and the actual responsive crop, selecting a legible 1/2/5 distance.
+
+Where space permits, the map marks [USGS simulation gauge 1](https://www.usgs.gov/data/select-model-results-simulations-hypothetical-rapid-failures-landslides-barry-arm-prince) at 61.1043 N, 148.1655 W (NAD83). This is a virtual gauge, not a physical instrument or a measurement by Qianyi Liu. The optional 2x lens operates over the map only, with a mouse.
+
+All images are hosted locally; no map API or visitor key is needed. To rebuild:
 
 ```bash
 python _tools/render-barry-relief.py USGS_1_n62w149_20171229.tif images/barry-arm-relief.webp
@@ -32,6 +37,12 @@ python _tools/render-barry-satellite.py
 ```
 
 Both scripts require NumPy and Pillow. The satellite script also uses rasterio and reads only the required area of the public cloud-optimized GeoTIFF; a local TCI file can be passed as its argument. No geospatial packages are required to build or serve the homepage.
+
+## Research Scenes and Assets
+
+The research photographs illustrate the landscapes, not model outputs. Sources: [Barry Arm panorama by Tony Fischbach, USGS](https://www.usgs.gov/media/images/panorama-view-barry-arm-landslide), [Pearl River Delta by NASA Earth Observatory, Joshua Stevens and Jesse Allen, using Landsat data from USGS](https://science.nasa.gov/earth/earth-observatory/bridging-the-pearl-river-delta-88033/), and the Copernicus Sentinel-2 scene above. Maintain the associated links and credits in `_data/research.yml`.
+
+Inter is served locally under the [SIL Open Font License](assets/fonts/Inter-OFL.txt). The interface uses [Lucide icons](assets/icons/Lucide-LICENSE.txt) alongside academic and social logos. The site mark lives in `images/strata.svg`.
 
 ## Publication Figures
 

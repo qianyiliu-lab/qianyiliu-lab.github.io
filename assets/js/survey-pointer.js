@@ -2,22 +2,22 @@
   const find = selector => document.querySelector(selector);
   const hero = find('#about-me'), photo = hero?.querySelector('picture img');
   let cover = photo;
-  const toggle = find('.survey-toggle'), lens = find('.survey-lens'), locator = find('.survey-locator');
-  if (!cover || !toggle || !lens || !locator || !window.PointerEvent) return;
+  const toggle = find('.survey-toggle'), lens = find('.survey-lens');
+  if (!cover || !toggle || !lens || !window.PointerEvent) return;
   const surface = lens.querySelector('.survey-lens__surface');
   hero.append(lens);
 
-  const eligible = matchMedia('screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const eligible = matchMedia('screen and (min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
   const key = 'survey-pointer', zoom = 2;
-  let wanted = true, point, bounds, sample, follower, frame = 0;
+  let wanted = true, point, bounds, sample, frame = 0;
   try { wanted = localStorage.getItem(key) !== 'off'; } catch (_) {}
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const translate = (x, y) => 'translate3d(' + x + 'px,' + y + 'px,0)';
   const overlap = (x, y, w, h, r, gap = 0) =>
     x < r.right + gap && x + w > r.left - gap && y < r.bottom + gap && y + h > r.top - gap;
   function reset() {
-    cancelAnimationFrame(frame); frame = 0; point = follower = null;
-    lens.hidden = locator.hidden = true;
+    cancelAnimationFrame(frame); frame = 0; point = null;
+    lens.hidden = true;
   }
   function queue() { if (point && !frame) frame = requestAnimationFrame(paint); }
   function invalidate() { bounds = null; queue(); }
@@ -26,7 +26,7 @@
   // areas of controls, even when their labels occupy only a small part.
   function measure() {
     const box = cover.getBoundingClientRect(), host = hero.getBoundingClientRect();
-    const blocked = Array.from(hero.querySelectorAll('a, button, summary, .view-strip'), el => el.getBoundingClientRect());
+    const blocked = Array.from(hero.querySelectorAll('a, button, summary, .station-label, .station-point, .view-strip, .view-scale'), el => el.getBoundingClientRect());
     const walk = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (walk.nextNode()) {
       const text = walk.currentNode;
@@ -78,9 +78,10 @@
   }
 
   function showLens(x, y) {
-    if (!cover.complete || !cover.naturalWidth || hero.hasAttribute('data-blending')) return false;
+    if (!cover.complete || !cover.naturalWidth || hero.dataset.view === 'comparison' || hero.hasAttribute('data-blending')) return false;
     const b = bounds || (bounds = measure());
-    if (!overlap(x, y, 0, 0, b.photo) || b.blocked.some(r => overlap(x,y,0,0,r,2))) return false;
+    if (x < b.box.left + b.box.width * .46 || !overlap(x, y, 0, 0, b.photo) ||
+        b.blocked.some(r => overlap(x,y,0,0,r,2))) return false;
     lens.hidden = false;
     const w = lens.offsetWidth, h = lens.offsetHeight, gap = 18;
     if (!w || b.right - b.left < w || b.bottom - b.top < h) return false;
@@ -101,26 +102,15 @@
       surface.style.zoom = zoom;
       surface.style.transform = translate(lens.clientWidth/(2*zoom) - (x-b.box.left+bleed),
         lens.clientHeight/(2*zoom) - (y-b.box.top+bleed));
-      locator.hidden = true; follower = null;
       return true;
     }
     return false;
   }
 
-  function paint(now) {
+  function paint() {
     frame = 0;
     const {x,y} = point, hit = document.elementFromPoint(x,y);
-    if (!hit || hit.closest('input, textarea, select, iframe') || hit.isContentEditable) return reset();
-    if (hero.contains(hit) && showLens(x,y)) return;
-    lens.hidden = true;
-    const destX = clamp(x+12, 2, document.documentElement.clientWidth-11), destY = clamp(y+11, 2, innerHeight-11);
-    if (!follower) follower = {x:destX, y:destY, time:now};
-    const alpha = 1 - Math.exp(-(now-follower.time)/42);
-    follower.x += (destX-follower.x)*alpha; follower.y += (destY-follower.y)*alpha; follower.time = now;
-    locator.toggleAttribute('data-link', Boolean(hit.closest('a[href]')));
-    locator.style.transform = translate(Math.round(follower.x), Math.round(follower.y));
-    locator.hidden = false;
-    if (Math.hypot(destX-follower.x, destY-follower.y) > .2) queue();
+    lens.hidden = !hit || !hero.contains(hit) || !showLens(x,y);
   }
 
   function move(event) {
@@ -131,9 +121,9 @@
     reset(); bounds = null;
     toggle.hidden = !eligible.matches;
     toggle.setAttribute('aria-pressed', String(wanted && eligible.matches));
-    toggle.title = wanted ? 'Turn survey pointer off' : 'Turn survey pointer on';
-    document.removeEventListener('pointermove', move);
-    if (eligible.matches && wanted) document.addEventListener('pointermove', move, {passive:true});
+    toggle.title = wanted ? 'Disable 2x survey lens' : 'Enable 2x survey lens';
+    hero.removeEventListener('pointermove', move);
+    if (eligible.matches && wanted) hero.addEventListener('pointermove', move, {passive:true});
   }
   toggle.addEventListener('click', () => {
     wanted = !wanted;
@@ -144,10 +134,11 @@
   eligible.addEventListener('change', sync);
   cover.addEventListener('load', invalidate);
   hero.addEventListener('landscapechange', () => {
-    cover = hero.dataset.view === 'terrain' ? hero.querySelector('.relief-image') : photo;
+    cover = hero.dataset.view === 'satellite' ? hero.querySelector('.satellite-image') : photo;
     sample = null; reset(); invalidate();
   });
-  const overlay = hero.querySelector('.relief-image');
+  hero.addEventListener('pointerleave',reset);
+  const overlay = hero.querySelector('.satellite-image');
   overlay?.addEventListener('transitionrun', () => { hero.setAttribute('data-blending',''); reset(); });
   const finishBlend = () => { hero.removeAttribute('data-blending'); invalidate(); };
   overlay?.addEventListener('transitionend',finishBlend);

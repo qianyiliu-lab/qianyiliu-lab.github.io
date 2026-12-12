@@ -35,16 +35,17 @@ def render(source, destination):
     if not np.isfinite(z).all() or z.min() < -100 or z.max() < 300:
         raise ValueError('Missing or unexpected elevation data')
     gy, gx = np.gradient(z, step)
-    light = (.5*gx + .5*gy + .7071) / np.sqrt(1 + gx*gx + gy*gy)
-    ramp = np.array([[42,82,87],[78,112,110],[127,147,143],[175,186,180],[224,230,223]])
+    # Low northwest illumination brings out ridgelines and drainage channels.
+    light = (.68*gx + .53*gy + .5) / np.sqrt(1 + gx*gx + gy*gy)
+    ramp = np.array([[16,86,141],[26,112,179],[72,151,209],[131,194,232],[215,238,249]])
     land = np.stack([np.interp(z,[0,220,550,900,1450],c) for c in ramp.T],axis=-1)
-    land *= (.56 + .59*np.clip(light,-.45,1))[...,None]
+    land *= (.49 + .82*np.clip(light,-.38,1))[...,None]
     interval = 100
     distance = np.abs((z+interval/2) % interval - interval/2)
-    thickness = np.maximum(0.35, step*np.hypot(gx,gy)*0.8)
-    contour = .55*np.clip(1-distance/thickness,0,1)*(z>2)
-    land = land*(1-contour[...,None]) + np.array([205,229,222])*contour[...,None]
-    land[z<=0.1] = [24,57,74]
+    thickness = np.maximum(0.35, step*np.hypot(gx,gy)*1.05)
+    contour = .68*np.clip(1-distance/thickness,0,1)*(z>2)
+    land = land*(1-contour[...,None]) + np.array([198,235,255])*contour[...,None]
+    land[z<=0.1] = [5,41,75]
     Image.fromarray(np.uint8(np.clip(land,0,255))).save(destination,quality=86,method=6)
     metadata = Path(__file__).resolve().parents[1] / '_data' / 'barry_arm_terrain.json'
     metadata.write_text(json.dumps({'west':lon-w*step/(2*mx), 'east':lon+w*step/(2*mx),

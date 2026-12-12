@@ -9,34 +9,41 @@ redirect_from:
 ---
 
 {% assign author = site.author %}
-<header id="about-me" class="estuary" data-view="satellite">
+<header id="about-me" class="estuary" data-view="terrain">
   <picture>
-    <img src="{{ '/images/barry-arm-satellite.webp' | relative_url }}" srcset="{{ '/images/barry-arm-satellite-960.webp' | relative_url }} 960w, {{ '/images/barry-arm-satellite.webp' | relative_url }} 1920w" sizes="(max-width: 700px) 900px, 100vw" data-lens-src="{{ '/images/barry-arm-satellite.webp' | relative_url }}" width="1920" height="1080" fetchpriority="high" alt="Satellite view of Barry Arm, Alaska: glacier ice and snow-covered ridges flank a narrow fjord.">
+    <img src="{{ '/images/barry-arm-relief.webp' | relative_url }}?v=geo1" width="1920" height="1080" fetchpriority="high" alt="North-up shaded relief of Barry Arm, Alaska, with elevation contours at 100 metre intervals.">
   </picture>
-  <img class="relief-image" width="1920" height="1080" data-src="{{ '/images/barry-arm-relief.webp' | relative_url }}" data-bounds='{{ site.data.barry_arm_terrain | jsonify }}' alt="North-up shaded relief of Barry Arm, Alaska, with elevation contours at 100 metre intervals." hidden>
+  <img class="satellite-image" width="1920" height="1080" data-src="{{ '/images/barry-arm-satellite.webp' | relative_url }}" data-bounds='{{ site.data.barry_arm_terrain | jsonify }}' alt="Sentinel-2 view of the same fjord and surrounding glaciers." hidden>
   <div class="measure cover-inner">
-    <p class="institution">{{ author.employer }}</p>
     <h1>{{ author.name }}</h1>
     <p class="role">{{ author.bio }}</p>
-    <p class="fields">Geohazards, geospatial AI, remote sensing, and machine learning</p>
+    <p class="institution">{{ author.employer }}</p>
+    <p class="fields">I use geospatial AI and remote sensing to map where landslides and floods are most likely to occur.</p>
     <div class="cover-actions">
       <a class="cover-papers" href="#publications">View papers {% include academic-icon.html name="arrow-right" %}</a>
-      <button class="ask-launch" type="button" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="chat" %}<span>Ask about my research</span></button>
+      <button class="ask-launch" type="button" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %}<span>Research Q&amp;A</span></button>
     </div>
   </div>
+  <a class="map-station" hidden href="https://www.usgs.gov/data/select-model-results-simulations-hypothetical-rapid-failures-landslides-barry-arm-prince" data-lat="61.1043" data-lon="-148.1655" title="USGS landslide simulation: virtual gauge 1 at 61.1043° N, 148.1655° W">
+    <span class="station-point" aria-hidden="true"></span>
+    <span class="station-label">Barry Arm, Alaska {% include academic-icon.html name="arrow-up-right" %}<small>USGS simulation &middot; Gauge 1</small></span>
+  </a>
   <div class="view-strip"><div class="measure view-row">
-    <div class="view-site"><strong>Barry Arm, Alaska</strong><span data-coordinate title="Approximate NAD83 map coordinate">61.116&deg; N &nbsp;148.208&deg; W</span></div>
-    <button type="button" class="survey-toggle" aria-pressed="false" hidden><span aria-hidden="true"></span>Survey lens</button>
+    <div class="view-site">{% include academic-icon.html name="map-pin" %}<strong>Barry Arm, Alaska</strong><span data-coordinate title="Approximate NAD83 map coordinate">61.116&deg; N &nbsp;148.208&deg; W</span></div>
+    <span class="view-source">
+      <a data-credit="terrain" href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" title="USGS 3DEP shaded relief with 100 m contours">USGS 3DEP<span> &middot; 100 m contours</span></a>
+      <a data-credit="satellite" href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_6VVN_20240719_0_L2A" title="Contains modified Copernicus Sentinel data (2024)" hidden>Sentinel-2<span> &middot; 19 Jul 2024</span></a>
+    </span>
+    <button type="button" class="survey-toggle" aria-label="Survey lens" aria-pressed="false" hidden>{% include academic-icon.html name="scan-search" %}</button>
     <div class="view-switch" role="group" aria-label="Landscape view" hidden>
-      <button type="button" data-view="satellite" aria-pressed="true">Satellite</button>
-      <button type="button" data-view="terrain" aria-pressed="false">Terrain</button>
+      <button type="button" data-view="terrain" aria-pressed="true">{% include academic-icon.html name="mountain" %}Terrain</button>
+      <button type="button" data-view="satellite" aria-pressed="false">{% include academic-icon.html name="satellite" %}Satellite</button>
       <button type="button" class="view-play" aria-label="Play layer comparison" title="Play layer comparison"><span data-play-icon>{% include academic-icon.html name="play" %}</span><span data-pause-icon hidden>{% include academic-icon.html name="pause" %}</span></button>
     </div>
-    <span class="view-source">
-      <a data-credit="satellite" href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_6VVN_20240719_0_L2A" title="Contains modified Copernicus Sentinel data (2024)">Copernicus Sentinel-2 &middot; 19 Jul 2024</a>
-      <a data-credit="terrain" href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" hidden>USGS 3DEP &middot; 100 m contours</a>
+    <span class="view-scale" hidden role="img" aria-label="North up">
+      <span class="north-arrow" aria-hidden="true">N<svg viewBox="0 0 20 24" width="20" height="24" focusable="false"><path d="M10 1 18 22 10 17 2 22Z" fill="#fff" stroke="currentColor"/><path d="M10 1v16l-8 5Z" fill="currentColor"/></svg></span>
+      <span class="scale-bar" aria-hidden="true"><span>0</span><span data-distance></span></span>
     </span>
-    <span class="view-scale" hidden role="img" aria-label="North up; approximate 1 kilometre scale"><span aria-hidden="true">N &uarr;</span><span class="scale-bar" aria-hidden="true">1 km</span></span>
     <span class="sr-only" role="status" data-view-status></span>
   </div></div>
 </header>
@@ -45,25 +52,22 @@ redirect_from:
   <section id="biography" class="bio" aria-labelledby="profile-heading">
     <h2 id="profile-heading">About me</h2>
     <img src="{{ author.avatar | relative_url }}" width="1279" height="1288" decoding="async" alt="Portrait of Qianyi Liu">
-    <p class="bio-lead">I use terrain and satellite data to study where landslides and floods are likely to occur.</p>
-    <p class="bio-detail">My colleagues and I used simulations of 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility in the Pearl River Delta</a>. In my <a href="#landslide-transfer">current landslide research</a>, I ask whether a model trained in one region can identify susceptible slopes in another, where records are sparse.</p>
+    <p class="bio-lead">I study how reliably we can map geohazards when records of past events are incomplete.</p>
+    <p class="bio-detail">My colleagues and I used simulations of 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility in the Pearl River Delta</a>. In my <a href="#landslide-transfer">landslide research</a>, I test whether machine learning models trained in one region can identify susceptible slopes in another.</p>
     <div class="bio-actions">
       {% include profile-links.html scholar="true" label="Email and academic profiles" %}
     </div>
   </section>
   <aside id="awards-news" aria-labelledby="news-heading"><h2 id="news-heading">News &amp; awards</h2>
-    {% assign dated_news = site.data.news | where_exp: "item", "item.date != 'TODO'" | group_by: "date" %}
-    <dl class="news">{% for group in dated_news %}
-      <div><dt class="meta">{{ group.name | escape }}</dt><dd><ul>{% for item in group.items %}
-        <li>{{ item.text | escape }}{% if item.url %} <a href="{{ item.url | escape }}">{{ item.link_label | default: 'Read more' | escape }}</a>{% endif %}</li>
-      {% endfor %}</ul></dd></div>
-    {% endfor %}</dl>
+    <ul class="news">{% for item in site.data.news %}{% unless item.date == 'TODO' %}
+      <li><span class="news-meta">{{ item.date | escape }}{% if item.type %} &middot; {{ item.type | escape }}{% endif %}</span>{{ item.text | escape }}{% if item.url %}<a href="{{ item.url | escape }}" aria-label="{{ item.link_label | default: 'Read more' | escape }}" title="{{ item.link_label | default: 'Read more' | escape }}">{% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}</li>
+    {% endunless %}{% endfor %}</ul>
   </aside>
 </div>
 
 <section class="band papers" id="publications"><div class="measure">
   <div class="section-heading"><h2>Publications</h2>
-    <a href="{{ author.googlescholar | escape }}">Full list on Google Scholar</a>
+    <a href="{{ author.googlescholar | escape }}">Google Scholar {% include academic-icon.html name="arrow-up-right" %}</a>
   </div>
   <div class="pub-body">
   {% assign published = site.data.publications | where_exp: "p", "p.status != 'Under Review'" %}
@@ -73,7 +77,7 @@ redirect_from:
   {% if selected.size > 0 %}<h3 class="{% if others.size > 0 %}subhead{% else %}sr-only{% endif %}">Selected publications</h3>{% include bibliography.html records=selected %}{% endif %}
   {% if others.size > 0 %}<h3 class="subhead">Other publications</h3>{% include bibliography.html records=others %}{% endif %}
   {% if review.size > 0 %}
-  <details class="review-list"><summary>Manuscripts under review <span>({{ review.size }})</span></summary>{% include bibliography.html records=review %}</details>
+  <details class="review-list"><summary>Manuscripts under review ({{ review.size }}) {% include academic-icon.html name="chevron-down" %}</summary>{% include bibliography.html records=review %}</details>
   {% endif %}
   </div>
   <dialog class="figure-viewer" id="publication-figure" aria-labelledby="figure-heading">
@@ -91,7 +95,9 @@ redirect_from:
   <div class="section-heading"><h2>Research directions</h2></div>
   <div class="research-grid">{% for theme in site.data.research %}
     {% assign related_project = site.data.projects | where: 'id', theme.project_id | first %}
-    <article{% if theme.anchor %} id="{{ theme.anchor | escape }}"{% endif %}><h3>{{ theme.title }}</h3><p>{{ theme.description }}</p>
+    <article{% if theme.anchor %} id="{{ theme.anchor | escape }}"{% endif %}>
+      {% if theme.scene %}<figure><img src="{{ theme.scene | relative_url }}" alt="{{ theme.alt | escape }}" loading="lazy" decoding="async"><figcaption><a href="{{ theme.source | escape }}">{{ theme.credit | escape }}</a></figcaption></figure>{% endif %}
+      <h3>{{ theme.title }}</h3><p>{{ theme.description }}</p>
       {% if theme.project_id and related_project %}<a class="theme-project" href="#project-{{ related_project.id | escape }}">View project<span class="sr-only">: {{ related_project.title | escape }}</span> {% include academic-icon.html name="arrow-right" %}</a>{% endif %}
     </article>
   {% endfor %}</div>
@@ -101,20 +107,21 @@ redirect_from:
   <div class="section-heading"><h2>Projects</h2></div>
   {% for project in site.data.projects %}
   <article class="project"{% if project.id %} id="project-{{ project.id | escape }}"{% endif %}><p class="meta">{{ project.status }}</p><div><h3>{{ project.title }}</h3><p>{{ project.summary }}</p>
-    <details><summary>Methods and outputs</summary><p><strong>Methods</strong> &middot; {{ project.methods }}</p><p><strong>Outputs</strong> &middot; {{ project.outputs }}</p></details>
-    {% for link in project.links %}<a class="project-resource" href="{{ link.url }}">{% if link.label == 'DOI' %}Read the paper{% else %}{{ link.label }}{% endif %}</a>{% endfor %}
+    <details><summary>Methods and outputs {% include academic-icon.html name="chevron-down" %}</summary><p><strong>Methods</strong> &middot; {{ project.methods }}</p><p><strong>Outputs</strong> &middot; {{ project.outputs }}</p></details>
+    {% for link in project.links %}<a class="project-resource" href="{{ link.url }}">{% if link.label == 'DOI' %}Read the paper{% else %}{{ link.label }}{% endif %} {% include academic-icon.html name="arrow-up-right" %}</a>{% endfor %}
   </div></article>{% endfor %}
 </div></section>
 
 <div class="band"><div class="measure service">
   <section id="teaching"><h2>Teaching</h2>
+    <p>I help civil engineering students at Stony Brook interpret lab results, solve engineering problems, and communicate their findings in technical reports.</p>
     {% for course in site.data.teaching %}<div class="course"><h3>{{ course.course }}</h3><p>{{ course.role }}, {{ course.institution }}{% if course.semester %}{% unless course.semester contains "TODO" %}, {{ course.semester }}{% endunless %}{% endif %}.</p>
       {% if course.description %}{% unless course.description contains "TODO" %}<p>{{ course.description }}</p>{% endunless %}{% endif %}</div>{% endfor %}
   </section>
   <section id="cv"><h2>Curriculum vitae</h2>
-    <p>{{ author.bio }}<br>Department of Civil Engineering, {{ author.employer }}</p>
+    {% for degree in site.data.education %}<p class="degree"><strong>{{ degree.program | escape }}</strong><br>{{ degree.school | escape }} &middot; {{ degree.year | escape }}</p>{% endfor %}
     <a href="{{ author.cv | relative_url }}" download>Download CV (PDF) {% include academic-icon.html name="download" %}</a>
-    <details><summary>Technical skills</summary><p>Python, MATLAB, R, SQL &middot; ArcGIS Pro, ArcMap, Google Earth Engine, QGIS &middot; scikit-learn, PyTorch, XGBoost, LightGBM, CatBoost.</p></details>
+    <details><summary>Technical skills {% include academic-icon.html name="chevron-down" %}</summary><p>Python, MATLAB, R, SQL &middot; ArcGIS Pro, ArcMap, Google Earth Engine, QGIS &middot; scikit-learn, PyTorch, XGBoost, LightGBM, CatBoost.</p></details>
   </section>
 </div></div>
 

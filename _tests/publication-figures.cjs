@@ -113,16 +113,16 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
         await page.screenshot({path:join(output,width+'-papers.jpg'),quality:86});
       }
       for (const link of await links.all()) {
-        const label = link.getByText('Open original'), plate = link.locator('.paper-figure-plate');
+        const label = link.getByText('View figure'), plate = link.locator('.paper-figure-plate');
         await link.scrollIntoViewIfNeeded();
         assert.ok(await label.isVisible(), 'action visible without hover');
+        assert.ok(!await link.getByText('Viewed',{exact:true}).isVisible(),'unopened figure is not marked');
         if (touch) {
           assert.ok(await page.evaluate(() => matchMedia('(hover: none)').matches));
           await label.tap();
         } else {
           await link.hover();
-          const corner = await plate.evaluate(el => getComputedStyle(el,'::before').borderTopColor);
-          assert.notEqual(corner,'rgba(0, 0, 0, 0)','visible registration mark on hover');
+          assert.equal(await plate.evaluate(el => getComputedStyle(el,'::before').transform),'none','top edge drawn on hover');
           const frameOnly = await link.evaluate(el => {
             const image = getComputedStyle(el.querySelector('img'));
             return image.filter === 'none' && image.transform === 'none' && image.opacity === '1' &&
@@ -169,6 +169,7 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
         await viewer.waitFor({state:'hidden'});
         assert.ok(await link.evaluate(el=>el===document.activeElement && el.hasAttribute('data-inspected')));
         assert.equal(await page.locator('.paper-original[data-inspected]').count(),1,'only last figure marked');
+        assert.equal(await page.locator('.figure-viewed:visible').count(),1,'only last figure visibly labelled');
       }
       await page.close(); console.log(width+'px: detail zoom, keyboard zoom, focus return and selection passed');
     }
@@ -177,13 +178,13 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
     const preview = pointerPage.locator('.paper-original').first(), plate = preview.locator('.paper-figure-plate');
     await preview.hover();
     await pointerPage.waitForFunction(()=>getComputedStyle(document.querySelector('.paper-figure-plate'),'::before').transform==='none');
-    assert.equal(await plate.evaluate(el=>getComputedStyle(el,'::before').transitionDuration),'0.15s');
+    assert.ok(parseFloat(await plate.evaluate(el=>getComputedStyle(el,'::before').transitionDuration))>0);
     assert.equal(await preview.locator('img').evaluate(el=>getComputedStyle(el).transform),'none');
     if (output) await preview.screenshot({path:join(output,'paper-hover.png')});
     await preview.click(); await pointerPage.getByRole('button',{name:'Close figure',exact:true}).click();
     await pointerPage.mouse.move(0,0); assert.ok(await preview.evaluate(el=>el.hasAttribute('data-inspected')));
     if (output) await preview.screenshot({path:join(output,'paper-inspected.png')});
-    await pointerPage.close(); console.log('PASS pointer corner feedback and inspected frame');
+    await pointerPage.close(); console.log('PASS pointer edge feedback and inspected frame');
     const page = await browser.newPage({forcedColors:'active',reducedMotion:'reduce'});
     await page.goto(base);
     const link = page.locator('.paper-original').first(), viewer = page.locator('.figure-viewer');
@@ -195,6 +196,7 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
     await page.keyboard.press('Enter');
     await viewer.getByText('The original image could not be loaded.',{exact:false}).waitFor();
     assert.ok(await zoom.isDisabled());
+    assert.ok(!await link.getByText('Viewed',{exact:true}).isVisible(),'failed image is not marked as viewed');
     assert.ok(!await viewer.locator('.figure-canvas').isVisible());
     assert.ok((await viewer.locator('[data-figure-caption]').innerText()).includes(caption),'caption preserved on error');
     assert.equal(await viewer.getByRole('link',{name:'Original image'}).getAttribute('href'),href);

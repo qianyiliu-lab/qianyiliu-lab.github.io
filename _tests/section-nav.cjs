@@ -20,6 +20,14 @@ const url = process.argv[2] || 'http://127.0.0.1:4000/', output = process.argv[3
       assert.ok(a.height>=44 && b.height>=44 && Math.abs(a.y-b.y)<2,'hero actions aligned at '+width);
       assert.ok(b.x>=a.x+a.width && b.x+b.width<=width,'hero actions fit');
       assert.ok((await cv.boundingBox()).height>=44);
+      const brand = await nav.locator('.wordmark').boundingBox();
+      const firstControl = await (await menu.isVisible() ? cv : nav.locator('.desktop-nav')).boundingBox();
+      assert.ok(brand.x+brand.width+4<=firstControl.x,'brand is separated from controls');
+      assert.ok(Math.abs(brand.x-a.x)<2,'hero action aligns with header');
+      if (await menu.isVisible()) {
+        const [r,m] = [await cv.boundingBox(),await trigger.boundingBox()];
+        assert.ok(r.x+r.width<=m.x && m.height>=44 && m.width>=44,'download and menu have separate touch targets');
+      }
       assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'nav fits');
       if (output) await page.screenshot({path:join(output,width+'-home.jpg'),quality:87});
       const upcoming = page.waitForEvent('download'); await cv.click();

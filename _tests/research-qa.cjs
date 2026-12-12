@@ -128,7 +128,17 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
           assert.equal(new URL(p.url()).hash,'#'+await item.getAttribute('id'));
         }
       }
-      await trigger.click();assert.ok(!await p.locator('.qa-paper').isVisible());await p.keyboard.press('Escape');
+      await trigger.click();assert.ok(!await p.locator('.qa-paper').isVisible());
+      if (width===1024) {
+        await input.fill('Education');await input.press('Enter');
+        const reply=box.locator('.qa-turn:not(.qa-user)').last();
+        await reply.locator('a[href="#cv"]').waitFor();
+        for (const degree of await p.locator('#cv .degree').all()) {
+          assert.ok((await reply.innerText()).includes(await degree.locator('strong').innerText()));
+        }
+        assert.equal(posts,0);
+      }
+      await p.keyboard.press('Escape');
       if(online && width===1440){
         let release;gate=new Promise(resolve=>release=resolve);
         await trigger.click();await input.fill('geohazards');release();

@@ -8,23 +8,22 @@
     <a href="#main" class="skip-link">Skip to content</a>
     <header class="mast">
       <nav class="measure nav-row" aria-label="Main navigation">
-        <a class="wordmark" href="#about-me">{{ site.author.name }}</a>
+        <a class="wordmark" href="#about-me"><img src="{{ '/images/strata.svg' | relative_url }}" width="36" height="36" alt="">{{ site.author.name }}</a>
         {% capture links %}<ul>{% for link in site.data.navigation.main %}{% unless link.url == "/#about-me" %}<li{% if link.url == "/#cv" %} class="cv-section-link"{% endif %}><a href="{{ link.url | remove_first: '/' }}">{% if link.url == "/#cv" %}CV summary{% else %}{{ link.title | escape }}{% endif %}</a></li>{% endunless %}{% endfor %}</ul>{% endcapture %}
         <div class="desktop-nav">{{ links }}</div>
-        <a class="nav-cv" href="{{ site.author.cv | relative_url }}" download aria-label="Download CV (PDF)" title="Download CV (PDF)">{% include academic-icon.html name="download" %}<span>CV</span></a>
-        <details class="mobile-nav"><summary>{% include academic-icon.html name="menu" %}<span>Menu</span></summary>{{ links }}</details>
+        <a class="nav-cv" href="{{ site.author.cv | relative_url }}" download aria-label="Download CV (PDF)" title="Download CV (PDF)">{% include academic-icon.html name="download" %}<span><span class="cv-verb">Download </span>CV</span></a>
+        <details class="mobile-nav"><summary title="Navigation menu">{% include academic-icon.html name="menu" %}{% include academic-icon.html name="close" %}<span class="sr-only">Menu</span></summary>{{ links }}</details>
       </nav>
     </header>
     <main id="main">{{ content }}</main>
     {% include research-qa.html %}
-    <script defer src="{{ '/assets/js/research-qa.js' | relative_url }}?v=qa4"></script>
+    <script defer src="{{ '/assets/js/research-qa.js' | relative_url }}?v=qa5"></script>
     <div class="survey-lens" aria-hidden="true" hidden>
       <span class="survey-lens__surface"></span><span class="survey-lens__scale">2&times;</span>
     </div>
-    <span class="survey-locator" aria-hidden="true" hidden></span>
-    <script defer src="{{ '/assets/js/landscape-view.js' | relative_url }}?v=layers1"></script>
-    <script defer src="{{ '/assets/js/publication-viewer.js' | relative_url }}?v=fig2"></script>
-    <script defer src="{{ '/assets/js/survey-pointer.js' | relative_url }}?v=lens3"></script>
+    <script defer src="{{ '/assets/js/landscape-view.js' | relative_url }}?v=geo1"></script>
+    <script defer src="{{ '/assets/js/publication-viewer.js' | relative_url }}?v=fig3"></script>
+    <script defer src="{{ '/assets/js/survey-pointer.js' | relative_url }}?v=geo1"></script>
     <script defer src="{{ '/assets/js/section-nav.js' | relative_url }}"></script>
     {% include analytics.html %}
     {% include fetch_google_scholar_stats.html %}

@@ -5,7 +5,7 @@
   const zoom = viewer.querySelector('[data-zoom]'), close = viewer.querySelector('[data-close]');
   const caption = viewer.querySelector('[data-figure-caption]');
   caption.setAttribute('aria-live', 'polite');
-  let opener, figureCaption;
+  let opener, inspected, figureCaption;
 
   function size(actual, x = .5, y = .5) {
     stage.classList.toggle('actual', actual);
@@ -17,7 +17,11 @@
                    actual ? y * img.clientHeight - stage.clientHeight / 2 : 0);
   }
   img.addEventListener('load', () => {
-    if (viewer.open && img.complete && img.naturalWidth) zoom.disabled = false;
+    if (!viewer.open || !img.complete || !img.naturalWidth) return;
+    zoom.disabled = false;
+    inspected?.removeAttribute('data-inspected');
+    inspected = opener;
+    inspected.setAttribute('data-inspected', '');
   });
   img.addEventListener('error', () => {
     if (!viewer.open || !img.complete || img.naturalWidth) return;
@@ -35,9 +39,7 @@
     const figure = link.closest('figure'), record = link.closest('article');
     const thumbnail = link.querySelector('img');
     e.preventDefault();
-    opener?.removeAttribute('data-inspected');
     opener = link;
-    opener.setAttribute('data-inspected', '');
     viewer.querySelector('#figure-heading').textContent = link.querySelector('strong')?.textContent || 'Publication figure';
     viewer.querySelector('[data-figure-venue]').textContent = record.querySelector('.journal').textContent;
     figureCaption = figure.querySelector('figcaption p')?.textContent || '';

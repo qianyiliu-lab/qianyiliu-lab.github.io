@@ -6,6 +6,9 @@ main:
   - title: "About"
     url: "/#biography"
 
+  - title: "Awards & News"
+    url: "/#awards-news"
+
   - title: "Publications"
     url: "/#publications"
 
@@ -14,9 +17,6 @@ main:
 
   - title: "Projects"
     url: "/#projects"
-
-  - title: "Awards & News"
-    url: "/#awards-news"
 
   - title: "Teaching"
     url: "/#teaching"
