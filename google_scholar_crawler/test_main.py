@@ -48,6 +48,9 @@ class SyncTests(unittest.TestCase):
         def parse(html):
             return main.yearly_counts(main.BeautifulSoup(html, "html.parser"))
         self.assertEqual(parse(chart), {"2024": 14, "2025": 9, "2026": 5})
+        linked = '<div id="gsc_rsb_cit">' + chart.replace('<a ', '<a href="#" ') + '</div>'
+        self.assertEqual(parse(linked), parse(chart))
+        self.assertEqual(parse(linked.replace('href="#"', 'href="?as_ylo=2024&amp;as_yhi=2024"', 1)), {})
         for old, new in (("40px", "6px"), ("2024", "2025"), ("gsc_g_t", "other"), (">9<", "><")):
             self.assertEqual(parse(chart.replace(old, new, 1)), {})
 

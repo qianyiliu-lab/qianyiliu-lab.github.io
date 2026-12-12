@@ -69,8 +69,11 @@ def number(cell):
 def yearly_counts(page):
     # Some profiles provide explicit single-year links; others render a CSS grid.
     result = {}
-    for bar in page.select("#gsc_rsb_cit a.gsc_g_a[href]"):
-        query = parse_qs(urlsplit(bar["href"]).query)
+    bars = page.select(".gsc_g_a")
+    for bar in bars:
+        query = parse_qs(urlsplit(bar.get("href", "")).query)
+        if "as_ylo" not in query and "as_yhi" not in query:
+            continue
         years = query.get("as_ylo", [])
         count = number(bar.select_one(".gsc_g_al"))
         if (len(years) != 1 or query.get("as_yhi") != years or not re.fullmatch(r"(?:19|20)\d\d", years[0])
@@ -78,8 +81,8 @@ def yearly_counts(page):
             return {}
         result[years[0]] = count
     if result:
-        return result
-    ticks, bars = page.select(".gsc_g_t"), page.select(".gsc_g_a")
+        return result if len(result) == len(bars) else {}
+    ticks = page.select(".gsc_g_t")
     if len(ticks) != len(bars) or len(ticks) < 2:
         return {}
 
