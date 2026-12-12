@@ -10,7 +10,9 @@ module ResearchKnowledge
   OUTPUT = File.join(ROOT, "research-assistant", "src", "knowledge.json")
   FIELDS = {
     "research" => %w[title description keywords],
-    "publications" => %w[status title authors venue year doi],
+    "publications" => %w[status title authors venue year doi takeaway],
+    "education" => %w[program school year],
+    "talks" => %w[title meeting year],
     "projects" => %w[title status summary methods],
     "news" => %w[date text],
     "teaching" => %w[course role institution semester]
@@ -53,7 +55,8 @@ module ResearchKnowledge
               else
                 "#{status}: #{venue} (#{year})"
               end
-    ["#{listing}. #{authors}. \"#{title}\"", ("https://doi.org/#{doi}" if doi)].compact.join(" ")
+    takeaway = prose(row["takeaway"]) if row["takeaway"] && !status.casecmp?("under review")
+    ["#{listing}. #{authors}. \"#{title}\"", ("https://doi.org/#{doi}" if doi), takeaway].compact.join(" ")
   end
 
   def render(config, author, data)
@@ -86,13 +89,15 @@ module ResearchKnowledge
       "#{position}, #{course}, #{institution}#{", #{prose(semester)}" if semester}."
     end
 
+    education = data.fetch("education").map { |row| %w[program school year].map { |k| prose(row.fetch(k)) }.join(", ") }
+    talks = data.fetch("talks").map { |row| %w[meeting year title].map { |k| prose(row.fetch(k).to_s) }.join(", ") }
     topics = {
       "research" => ["Research in #{name}'s own words:", *research].join("\n"),
       "publications" => data.fetch("publications").map { |row| publication(row) }.join("\n"),
       "projects" => projects.join("\n"),
-      "awards-news" => ["From #{name}'s public news:", *news].join("\n"),
+      "awards-news" => ["From #{name}'s public news:", *news, *talks].join("\n"),
       "teaching" => teaching.join("\n"),
-      "cv" => "#{name}, #{role}, #{employer}. Download the public curriculum vitae (PDF): #{site}#{cv}",
+      "cv" => ["#{name}, #{role}, #{employer}. Download the public curriculum vitae (PDF): #{site}#{cv}", *education].join("\n"),
       "contact" => "#{name}, #{role}, #{employer}, #{location}. Email: #{email}.\nGoogle Scholar: https://scholar.google.com/citations?user=#{scholar}\nORCID: #{orcid}\nGitHub: https://github.com/#{github}\nLinkedIn: https://www.linkedin.com/in/#{linkedin}"
     }
     JSON.pretty_generate(topics) + "\n"

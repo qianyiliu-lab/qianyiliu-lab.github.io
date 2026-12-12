@@ -1,4 +1,33 @@
 (() => {
+  for (const button of document.querySelectorAll('.copy-bib')) {
+    const row = button.parentElement;
+    const entry = row.querySelector('.bib-entry').content.textContent.trim();
+    const status = row.querySelector('.bib-status');
+    let timeout;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      clearTimeout(timeout);
+      try {
+        await navigator.clipboard.writeText(entry);
+        row.querySelector('textarea')?.remove();
+        button.lastChild.textContent = ' Copied';
+        status.textContent = 'BibTeX copied';
+        timeout = setTimeout(() => {
+          button.lastChild.textContent = ' BibTeX';
+          status.textContent = '';
+        }, 1800);
+      } catch {
+        const field = row.querySelector('textarea') || document.createElement('textarea');
+        field.value = entry;
+        field.readOnly = true;
+        field.rows = 6;
+        field.setAttribute('aria-label', 'BibTeX citation');
+        row.append(field);
+        field.select();
+        status.textContent = 'Select and copy the BibTeX citation.';
+      }
+    });
+  }
   const papers = document.querySelector('#publications'), viewer = papers?.querySelector('.figure-viewer');
   if (!viewer || typeof viewer.showModal !== 'function') return;
   const stage = viewer.querySelector('.figure-canvas'), img = stage.querySelector('img');

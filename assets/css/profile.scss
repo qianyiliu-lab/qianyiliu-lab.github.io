@@ -212,3 +212,25 @@ summary { cursor: pointer; }
 }
 
 @import "publication-figures";
+@import "atlas";
+
+.presentation .meta { margin-top: 0; }
+.presentation .meta span { display: block; color: var(--secondary); font-size: .92rem; }
+.presentation h3 { font-size: 19px; line-height: 1.48; max-width: 70ch; }
+.copy-bib:not([hidden]), .atlas-open:not([hidden]) {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0; min-height: 42px;
+  background: transparent; border: 0; font: 600 .875rem/1.5 var(--sans); color: var(--blue); cursor: pointer;
+  &:hover { text-decoration: underline; text-underline-offset: .22em; }
+}
+.atlas-open:not([hidden]) { font-size: .98rem; gap: 9px; }
+.paper-links textarea { width: 100%; min-width: 0; color: var(--ink); padding: 10px; border: 1px solid var(--rule); }
+.impact:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin: -8px 0 30px; color: var(--secondary); font-size: .9rem; }
+.impact summary { cursor: pointer; color: var(--blue); font-weight: 550; }
+.impact details[open] .academic-icon { transform: rotate(180deg); }
+.impact details { min-width: 0; max-width: 100%; }
+.impact ol { display: flex; gap: 14px; padding: 8px 0; margin: 0; list-style: none; overflow: auto; }
+.impact li { display: grid; min-width: 42px; align-content: end; text-align: center; font-variant-numeric: tabular-nums; font-size: .8rem; }
+.impact i { display: block; background: var(--blue); width: 20px; margin: 4px auto; border-radius: 2px 2px 0 0; }
+@media print {
+  .atlas-open:not([hidden]), .atlas[open], .copy-bib:not([hidden]), .paper-links textarea { display: none; }
+}

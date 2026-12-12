@@ -44,6 +44,15 @@ class ResearchKnowledgeTest < Minitest::Test
     assert_raises(ArgumentError) { result }
   end
 
+  def test_published_takeaway_and_public_education_are_searchable
+    topics = JSON.parse(result)
+    assert_includes topics["publications"], @data["publications"].first.fetch("takeaway")
+    assert_includes topics["cv"], @data["education"].last.fetch("school")
+    assert_includes topics["awards-news"], @data["talks"].first.fetch("meeting")
+    @data["publications"].last["takeaway"] = "Do not export unpublished results"
+    refute_includes result, "Do not export unpublished results"
+  end
+
   def test_prose_fails_closed_on_placeholders_paths_and_counts
     ["TODO: add later", "see ../draft", "see images/draft.png", "cited by 40", "12 citations"].each do |value|
       assert_raises(ArgumentError) { ResearchKnowledge.prose(value) }

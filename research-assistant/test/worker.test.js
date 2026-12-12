@@ -39,7 +39,9 @@ test("requires explicit enable, server secrets, valid tenant, exact active ISO g
     { expiry: "2026-05-21T00:00:00Z" }, { project: "other" }, { org: [] }, { unknown: true }])
     assert.equal(grant(settings(x), NOW), null, JSON.stringify(x));
   assert.equal(grant(e, Date.parse(period.expiry) - GUARD_MS), null);
-  assert.equal(grant(settings({ expiry: "2027-01-20T00:00:00Z" }), RETIREMENT), null);
+  const beyondReview = settings({ expiry: "2027-03-20T00:00:00Z" });
+  assert.ok(grant(beyondReview, RETIREMENT - GUARD_MS - 1));
+  assert.equal(grant(beyondReview, RETIREMENT - GUARD_MS), null);
   assert.ok(grant(settings({ start: "2026-05-19T00:00:00.123Z" }), NOW));
 });
 
@@ -103,6 +105,16 @@ test("stream and final serialized model input bounded, including history, contex
   assert.equal(r.calls.length, 0);
 });
 
+test("conservative cache-write rates, long-context boundary and original reservation", () => {
+  assert.equal(MODEL, "gpt-6-luna");
+  assert.equal(HOLD, 420000);
+  for (const [tokens, expected] of [[1,51], [272000,34050], [272001,68076], [1049900,262550]]) {
+    const response = completion("ticket");
+    response.usage = {input_tokens: tokens, output_tokens: 100, total_tokens: tokens + 100};
+    assert.equal(parseAnswer(response, "ticket").charge, expected);
+  }
+});
+
 test("real API shape: tenant headers, fixed model and tier, no tools/storage/retries or visitor identifiers", async () => {
   const r = rig(), response = await r.ask(), [{ url, init, body }] = r.calls;
   assert.deepEqual(await response.json(), { answer: "A short answer.", sources: ["research"] });
@@ -112,6 +124,7 @@ test("real API shape: tenant headers, fixed model and tier, no tools/storage/ret
   assert.equal(init.redirect, "manual");
   assert.ok(init.signal instanceof AbortSignal);
   assert.equal(body.model, MODEL);
+  assert.equal(body.reasoning.effort, "none");
   assert.equal(body.max_output_tokens, OUTPUT_TOKENS);
   assert.equal(body.service_tier, "default");
   assert.deepEqual(body.tools, []);
@@ -119,7 +132,10 @@ test("real API shape: tenant headers, fixed model and tier, no tools/storage/ret
   assert.ok(body.instructions.includes(knowledge.research));
   assert.ok(!JSON.stringify(r.calls).includes("192.0.2.1"));
   assert.ok(!JSON.stringify([r.store.kv.get("grant"), r.store.kv.get("throttle")]).includes(input.question));
-  assert.equal(r.store.kv.get("grant").spent, 960); // 2000 input + 100 output, in micro-USD.
+  assert.equal(body.model, "gpt-6-luna");
+  assert.equal(body.reasoning.effort, "none");
+  assert.equal(HOLD, 420_000);
+  assert.equal(r.store.kv.get("grant").spent, 300); // Includes worst-case cache writes.
   assert.equal(r.store.kv.get("grant").pending, 0);
 });
 
@@ -127,7 +143,7 @@ test("only validated usage for this reservation is reconcilable; source IDs are 
   for (const mutate of [r => delete r.usage, r => r.usage.input_tokens = -1, r => r.usage.output_tokens = 1.1,
     r => r.usage.total_tokens++, r => r.usage.output_tokens = OUTPUT_TOKENS + 1, r => r.model = "alias",
     r => r.metadata.reservation = "other", r => r.service_tier = "priority", r => r.status = "incomplete",
-    r => r.usage = { input_tokens: 1_047_576, output_tokens: 5, total_tokens: 1_047_581 },
+    r => r.usage = { input_tokens: 1_050_000, output_tokens: 5, total_tokens: 1_050_005 },
     r => r.output[0].content[0].text = '{"answer":"ok","sources":["external"]}']) {
     const r = completion("t"); mutate(r); assert.equal(parseAnswer(r, "t"), null);
   }
@@ -177,7 +193,7 @@ test("no calendar reset, overlapping/edited grants, tenant/project switching or 
   configure({ cents: 42 }); // Total cap reduced: a prior successful charge leaves < one hold.
   assert.deepEqual(await r.status(), { available: false });
   configure({}); assert.deepEqual(await r.status(), { available: false });
-  assert.equal(r.store.kv.get("grant").spent, 960);
+  assert.equal(r.store.kv.get("grant").spent, 300);
   assert.equal(r.calls.length, 1);
 });
 

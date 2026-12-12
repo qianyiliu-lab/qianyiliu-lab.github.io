@@ -17,19 +17,30 @@
       const legacy = data.schema_version === undefined && data.source === 'AUTHOR_PROFILE_PAGE';
       if (!legacy && !(data.schema_version === 2 && data.source === 'google_scholar')) return;
 
-      function label(source, value, observed) {
-        if (!Number.isSafeInteger(value) || value < 0 || (legacy && value === 0) ||
-            typeof observed !== 'string' || !/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(observed)) return '';
+      function dateLabel(observed) {
+        if (typeof observed !== 'string' || !/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(observed)) return '';
         const time = Date.parse(observed);
         if (!Number.isFinite(time)) return '';
         // Also flag old snapshots when the schedule stops running altogether.
         const cached = legacy || observed !== data.checked_at || Date.now() - time > 2 * 86400000;
-        return source + ': ' + value + ' (' + (cached ? 'cached, ' : '') +
-          new Date(time).toISOString().slice(0, 10) + ')';
+        return ' (' + (cached ? 'cached, ' : '') + new Date(time).toISOString().slice(0, 10) + ')';
+      }
+
+      function label(source, value, observed) {
+        const stamp = dateLabel(observed);
+        if (!stamp || !Number.isSafeInteger(value) || value < 0 || (legacy && value === 0)) return '';
+        return source + ': ' + value + stamp;
       }
 
       const profileLabel = label('Google Scholar', data.citedby, data.updated);
-      if (total) total.textContent = profileLabel || 'Google Scholar citations unavailable';
+      if (total) {
+        total.textContent = profileLabel || 'Google Scholar citations unavailable';
+        total.hidden = !profileLabel;
+        if (profileLabel && total.parentElement) {
+          total.parentElement.hidden = false;
+          total.textContent = profileLabel.replace('Google Scholar:', 'Google Scholar citations:');
+        }
+      }
       papers.forEach(function (element) {
         const key = element.dataset.scholarId;
         const entry = (data.publications || {})[key];
@@ -40,6 +51,29 @@
         const other = fallback && label('Crossref (fallback)', fallback.num_citations, fallback.updated);
         element.textContent = scholar || other || 'Google Scholar citations unavailable';
       });
+      if (!total || !total.parentElement || legacy || !profileLabel) return;
+      const h = document.getElementById('scholar-h');
+      const hLabel = label('h-index', data.hindex, data.hindex_updated);
+      if (h && hLabel && data.hindex ** 2 <= data.citedby) {
+        h.textContent = data.hindex_updated === data.updated ? 'h-index: ' + data.hindex : hLabel;
+        h.hidden = false;
+      }
+      const trend = document.getElementById('scholar-trend');
+      const years = Object.entries(data.cites_per_year || {}).sort();
+      if (!trend || !years.length || !years.every(([year, count]) =>
+          /^(19|20)\d\d$/.test(year) && label('Citations', count, data.years_updated)) ||
+          years.reduce((sum, entry) => sum + entry[1], 0) > data.citedby) return;
+      const max = Math.max(1, ...years.map(entry => entry[1]));
+      if (data.years_updated !== data.updated) trend.querySelector('summary span').textContent += dateLabel(data.years_updated);
+      for (const [year, count] of years) {
+        const bar = document.createElement('i');
+        bar.style.height = Math.round(count * 60 / max) + 'px';
+        const item = document.createElement('li');
+        item.setAttribute('aria-label', year + ': ' + count + ' citations');
+        item.append(String(count), bar, year);
+        trend.querySelector('ol').append(item);
+      }
+      trend.hidden = false;
     }).catch(function () {
       // Leave the server-rendered unavailable state on a transport or JSON error.
     });

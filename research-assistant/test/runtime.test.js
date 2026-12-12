@@ -8,6 +8,7 @@ import { completion, knowledge, NOW, settings } from "../test-support/fixtures.j
 // Only the clock and public corpus are fixtures; every outbound fetch is intercepted.
 test("two edge workers racing one hold: durable debit, exactly one send, restart and retry", async () => {
   const calls = [], waiting = Promise.withResolvers(), release = Promise.withResolvers();
+  let refreshes = 0;
   const modules = [
     { type: "ESModule", path: "runtime-entry.js", contents:
       "import worker from './src/index.js'; export { BudgetLedger } from './src/index.js';" +
@@ -24,8 +25,15 @@ test("two edge workers racing one hold: durable debit, exactly one send, restart
     name, compatibilityDate: "2026-05-01", modules, bindings: settings({ cents }),
     durableObjects: { LEDGER: { className: "BudgetLedger", scriptName: "owner", useSQLite: true } },
     outboundService: async request => {
+      if (request.url === ORIGIN + "/assets/data/research-index.json") {
+        assert.equal(request.method, "GET");
+        assert.equal(request.headers.has("Authorization"), false);
+        refreshes++;
+        return Response.json({...knowledge, cv: "Qianyi Liu: updated public profile"});
+      }
       const body = await request.json();
-      calls.push({ url: request.url, ticket: body.metadata.reservation });
+      calls.push({ url: request.url, ticket: body.metadata.reservation,
+        refreshed: body.instructions.includes("updated public profile") });
       waiting.resolve();
       await release.promise;
       return Response.json(completion(body.metadata.reservation));
@@ -39,6 +47,7 @@ test("two edge workers racing one hold: durable debit, exactly one send, restart
       body: '{"question":"What does Qianyi study?"}' });
     const get = async w => (await w.fetch("https://test.invalid/status")).json();
     assert.deepEqual(await get(b), { available: true });
+    assert.equal(refreshes, 0);
     const first = ask(a, 1);
     await Promise.race([waiting.promise, first.then(r => { throw Error("early response " + r.status); })]);
     const race = await Promise.all(Array.from({ length: 24 }, (_, i) => ask(i % 2 ? a : b, i + 2)));
@@ -47,8 +56,10 @@ test("two edge workers racing one hold: durable debit, exactly one send, restart
     assert.equal(calls.length, 1);
     release.resolve();
     assert.equal((await first).status, 200);
-    assert.deepEqual(await get(a), { available: true }); // Only 960 micro-USD settled.
+    assert.deepEqual(await get(a), { available: true });
     assert.equal((await ask(b, 30)).status, 200);
+    assert.equal(refreshes, 1);
+    assert.ok(calls.every(c => c.refreshed), "The first two requests use the same refreshed context");
     await mf.setOptions(options(42));
     const fresh = await mf.getWorker("edge");
     assert.equal((await ask(fresh, 31)).status, 503);

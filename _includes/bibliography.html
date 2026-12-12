@@ -14,7 +14,7 @@
     <h4>{% if doi != empty %}<a href="https://doi.org/{{ doi | escape }}">{{ paper.title | escape }}</a>{% else %}{{ paper.title | escape }}{% endif %}</h4>
     <div class="authors">{{ paper.authors | markdownify }}</div>
     {% assign takeaway = paper.takeaway | strip %}
-    {% if takeaway != empty %}<p class="paper-takeaway">{{ takeaway | escape }}</p>{% endif %}
+    {% if takeaway != empty %}<p class="paper-takeaway" data-zh="{{ paper.takeaway_zh | escape }}">{{ takeaway | escape }}</p>{% endif %}
     <div class="paper-links">
       {% if doi != empty %}<a href="https://doi.org/{{ doi | escape }}">DOI {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
       {% if paper.workflow %}<a href="{{ paper.workflow | escape }}">Study workflow</a>{% endif %}
@@ -25,6 +25,20 @@
         {% if url != empty %}<a href="{{ url | relative_url | escape }}">{{ label }}</a>{% endif %}
       {% endfor %}
       {% if doi != empty and paper.status != 'Under Review' %}<button type="button" class="paper-ask" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %} Ask about this paper<span class="sr-only">: {{ paper.title | escape }}</span></button>{% endif %}
+      {% if doi != empty and paper.cite_key and paper.status != 'Under Review' %}
+        <button type="button" class="copy-bib" hidden title="Copy BibTeX">{% include academic-icon.html name="copy" %} BibTeX</button>
+        <template class="bib-entry">@article{ {{- paper.cite_key | escape -}},
+  author = { {{- paper.bib_authors | escape -}} },
+  title = { {{- paper.title | escape | replace: 'SARIMA', '&#123;SARIMA&#125;' -}} },
+  journal = { {{- paper.venue | escape -}} },
+  year = { {{- paper.year -}} },
+  volume = { {{- paper.volume -}} },
+  number = { {{- paper.issue -}} },
+  pages = { {{- paper.pages -}} },
+  doi = { {{- doi | escape -}} }
+}</template>
+        <span class="bib-status sr-only" role="status"></span>
+      {% endif %}
       {% if scholar_id != empty %}<span data-scholar-id="{{ scholar_id | escape }}">Citations unavailable</span>{% endif %}
     </div>
   </div>

@@ -38,6 +38,35 @@ def legacy(n=1):
 
 
 class SyncTests(unittest.TestCase):
+    def test_chart_requires_aligned_year_labels_and_values(self):
+        chart = """<span class="gsc_g_t" style="right:67px">2024</span>
+        <span class="gsc_g_t" style="right:35px">2025</span>
+        <span class="gsc_g_t" style="right:3px">2026</span>
+        <a class="gsc_g_a" style="right:72px;top:0px"><span class="gsc_g_al">14</span></a>
+        <a class="gsc_g_a" style="right:40px;top:58px">9</a>
+        <a class="gsc_g_a" style="right:8px;top:103px">5</a>"""
+        def parse(html):
+            return main.yearly_counts(main.BeautifulSoup(html, "html.parser"))
+        self.assertEqual(parse(chart), {"2024": 14, "2025": 9, "2026": 5})
+        for old, new in (("40px", "6px"), ("2024", "2025"), ("gsc_g_t", "other"), (">9<", "><")):
+            self.assertEqual(parse(chart.replace(old, new, 1)), {})
+
+    def test_impact_uses_all_time_and_explicit_years_or_preserves_dated_cache(self):
+        html = PAGE.replace("</tbody></table>", """<tr><td class="gsc_rsb_sc1">h-index</td>
+        <td class="gsc_rsb_std">3</td><td class="gsc_rsb_std">1</td></tr></tbody></table>""", 1)
+        html += """<div id="gsc_rsb_cit">
+        <a class="gsc_g_a" href="?as_ylo=2025&amp;as_yhi=2025"><span class="gsc_g_al">9</span></a>
+        <a class="gsc_g_a" href="?as_ylo=2026&amp;as_yhi=2026"><span class="gsc_g_al">0</span></a></div>"""
+        data, _ = main.refresh(PAPERS, {}, T1, Mock(side_effect=[RULES, html]))
+        self.assertEqual(data["hindex"], 3)
+        self.assertEqual(data["cites_per_year"], {"2025": 9, "2026": 0})
+        for bad in (html.replace("as_yhi=2025", "as_yhi=2026").replace("h-index", "i10-index"), PAGE):
+            cached, _ = main.refresh(PAPERS, data, T2, Mock(side_effect=[RULES, bad]))
+            self.assertEqual(cached["years_updated"], T1)
+            self.assertEqual(cached["hindex_updated"], T1)
+            self.assertEqual(cached["updated"], T2)
+            self.assertEqual(cached["cites_per_year"], data["cites_per_year"])
+
     def test_success_literal_zero_and_independent_total(self):
         get = Mock(side_effect=[RULES, PAGE.replace(">2</a>", ">0</a>")])
         data, _ = main.refresh(PAPERS, legacy(5), T2, get)

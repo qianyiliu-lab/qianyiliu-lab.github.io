@@ -1,0 +1,31 @@
+<dialog class="atlas" id="research-atlas" aria-labelledby="atlas-title" data-library="{{ '/assets/leaflet/leaflet.js' | relative_url }}">
+  <header>
+    <h2 id="atlas-title">Study areas</h2>
+    <button class="atlas-icon" type="button" title="Close map" aria-label="Close map" data-dismiss autofocus>{% include academic-icon.html name="close" %}</button>
+  </header>
+  <div class="atlas-controls">
+    <div role="group" aria-label="Study area">
+      {% for item in site.data.study_maps %}
+        <button type="button" data-area="{{ item[0] }}" aria-pressed="false">{{ item[1].place | split: ',' | first }}</button>
+      {% endfor %}
+    </div>
+    <label>Layer
+      <select aria-label="Map layer">
+        <option value="terrain">Shaded relief</option>
+        <option value="slope" data-src="{{ site.data.slope.src | relative_url }}">Slope angle</option>
+        {% assign scene = site.data.research | where: "project_id", "sparse-inventories" | first %}
+        <option value="optical" data-src="{{ scene.scene | relative_url }}" data-source="{{ scene.source }}" data-credit="{{ scene.credit | escape }}">Sentinel-2 · 2023</option>
+        <option value="satellite">Sentinel-2B · 2022</option>
+      </select>
+    </label>
+  </div>
+  <div class="atlas-stage">
+    <div class="atlas-map" role="region" aria-label="Regional map" tabindex="0"></div>
+    <button type="button" class="atlas-icon" title="Reset map extent" aria-label="Reset map extent" data-reset>{% include academic-icon.html name="scan" %}</button>
+    <span class="atlas-scale"></span>
+    <span class="atlas-notice" role="status"></span>
+  </div>
+  <div class="atlas-key" hidden>{% for bin in site.data.slope.classes %}<span><i style="background:{{ bin.color }}"></i>{{ bin.label }}</span>{% endfor %}</div>
+  <div class="atlas-reading"><span data-position></span><a data-attribution></a></div>
+  <footer><p>Regional context only, not a susceptibility prediction.</p><a data-study></a></footer>
+</dialog>

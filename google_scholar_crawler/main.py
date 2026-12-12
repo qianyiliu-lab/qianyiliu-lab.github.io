@@ -66,6 +66,42 @@ def number(cell):
     return None
 
 
+def yearly_counts(page):
+    # Some profiles provide explicit single-year links; others render a CSS grid.
+    result = {}
+    for bar in page.select("#gsc_rsb_cit a.gsc_g_a[href]"):
+        query = parse_qs(urlsplit(bar["href"]).query)
+        years = query.get("as_ylo", [])
+        count = number(bar.select_one(".gsc_g_al"))
+        if (len(years) != 1 or query.get("as_yhi") != years or not re.fullmatch(r"(?:19|20)\d\d", years[0])
+                or years[0] in result or count is None):
+            return {}
+        result[years[0]] = count
+    if result:
+        return result
+    ticks, bars = page.select(".gsc_g_t"), page.select(".gsc_g_a")
+    if len(ticks) != len(bars) or len(ticks) < 2:
+        return {}
+
+    def offset(cell):
+        match = re.search(r"(?:^|;)\s*right:\s*(\d+)px(?:;|$)", cell.get("style", ""))
+        return int(match[1]) if match else None
+
+    # Require consecutive labels and equally spaced bars with a small, constant
+    # label offset. A missing bar, repeated year or layout change is not a zero.
+    years = [number(tick) for tick in ticks]
+    values = [number(bar) for bar in bars]
+    x, y = list(map(offset, ticks)), list(map(offset, bars))
+    if None in years + values + x + y:
+        return {}
+    step, delta = x[0] - x[1], y[0] - x[0]
+    if (step <= 0 or abs(delta) * 2 >= step or years[0] < 1900 or years[-1] > 2099
+            or any(year != years[0] + i or x[i] != x[0] - step*i or y[i] != x[i] + delta
+                   for i, year in enumerate(years))):
+        return {}
+    return dict(zip(map(str, years), values))
+
+
 def scholar(papers, get):
     rules = get("https://scholar.google.com/robots.txt").decode("utf8")
     if not re.search(r"(?im)^user-agent\s*:", rules) or not Protego.parse(rules).can_fetch(PROFILE_URL, AGENT):
@@ -77,16 +113,16 @@ def scholar(papers, get):
             and parse_qs(url.query).get("user") == [PROFILE] and page.select_one("#gsc_prf_in")):
         raise ValueError("response is not the requested public profile")
 
-    total = None
+    stats = {}
     headers = page.select("#gsc_rsb_st thead th")
     for row in page.select("#gsc_rsb_st tbody tr"):
         label = row.select_one(".gsc_rsb_sc1")
         cells = row.find_all("td", recursive=False)
-        if (label and label.get_text(strip=True) == "Citations" and len(headers) == len(cells)
+        if (label and label.get_text(strip=True) in ("Citations", "h-index") and len(headers) == len(cells)
                 and len(cells) >= 2 and headers[1].get_text(strip=True) == "All"
                 and "gsc_rsb_std" in cells[1].get("class", [])):
-            total = number(cells[1])
-            break
+            name = label.get_text(strip=True)
+            stats[name] = number(cells[1]) if name not in stats else None
     counts = {}
     for row in page.select("#gsc_a_b tr.gsc_a_tr"):
         link = row.select_one("a.gsc_a_at[href]")
@@ -100,7 +136,7 @@ def scholar(papers, get):
         matches = title_key(link.get_text(" ", strip=True)) == title_key(papers[key]["title"])
         # A repeated ID, changed title, blank cell, or changed markup is unknown.
         counts[key] = number(row.select_one("td.gsc_a_c .gsc_a_ac")) if matches and key not in counts else None
-    return total, counts
+    return stats.get("Citations"), counts, stats.get("h-index"), yearly_counts(page)
 
 
 def valid_count(n):
@@ -146,15 +182,25 @@ def refresh(papers, old, now, get=None):
 
     notes = []
     try:
-        total, counts = scholar(papers, get)
+        total, counts, hindex, years = scholar(papers, get)
     except SOURCE_ERRORS as exc:
-        total, counts = None, {}
+        total, counts, hindex, years = None, {}, None, {}
         notes.append(f"Google Scholar: {exc}")
     citedby, updated = (total, now) if total is not None else cached(
         old, "citedby", old.get("updated"), legacy
     )
     data = dict(schema_version=2, source="google_scholar", scholar_id=PROFILE,
                 checked_at=now, updated=updated, citedby=citedby, publications={})
+    if hindex is not None and total is not None and hindex ** 2 <= total:
+        data.update(hindex=hindex, hindex_updated=now)
+    elif not legacy and valid_count(old.get("hindex")) and dated(old.get("hindex_updated")):
+        data.update(hindex=old["hindex"], hindex_updated=old["hindex_updated"])
+    prior = old.get("cites_per_year")
+    if years and total is not None and sum(years.values()) <= total:
+        data.update(cites_per_year=years, years_updated=now)
+    elif (not legacy and isinstance(prior, dict) and prior and dated(old.get("years_updated"))
+          and all(re.fullmatch(r"(?:19|20)\d\d", y) and valid_count(n) for y, n in prior.items())):
+        data.update(cites_per_year=prior, years_updated=old["years_updated"])
     skip_crossref = False
     for key, paper in papers.items():
         prior = old.get("publications", {}).get(key, {})

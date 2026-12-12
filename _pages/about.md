@@ -74,6 +74,10 @@ redirect_from:
   <div class="section-heading"><h2>Publications</h2>
     <a href="{{ author.googlescholar | escape }}">Google Scholar {% include academic-icon.html name="arrow-up-right" %}</a>
   </div>
+  <div class="impact" hidden>
+    <span id="total_cit" hidden></span><span id="scholar-h" hidden></span>
+    <details id="scholar-trend" hidden><summary><span>Citations by year</span> {% include academic-icon.html name="chevron-down" %}</summary><ol></ol></details>
+  </div>
   <div class="pub-body">
   {% assign published = site.data.publications | where_exp: "p", "p.status != 'Under Review'" %}
   {% assign selected = published | where: "selected", true %}
@@ -97,7 +101,10 @@ redirect_from:
 </div></section>
 
 <section class="band" id="research"><div class="measure">
-  <div class="section-heading"><h2>Research directions</h2></div>
+  <div class="section-heading"><h2>Research directions</h2>
+    <button type="button" class="atlas-open" aria-haspopup="dialog" aria-controls="research-atlas" hidden>{% include academic-icon.html name="map" %} Explore study areas</button>
+  </div>
+  {% include atlas.html %}
   <div class="research-grid">{% for theme in site.data.research %}
     {% assign related_project = site.data.projects | where: 'id', theme.project_id | first %}
     <article{% if theme.anchor %} id="{{ theme.anchor | escape }}"{% endif %}>
@@ -115,6 +122,18 @@ redirect_from:
     <details><summary>Methods and outputs {% include academic-icon.html name="chevron-down" %}</summary><p><strong>Methods</strong> &middot; {{ project.methods }}</p><p><strong>Outputs</strong> &middot; {{ project.outputs }}</p></details>
     {% for link in project.links %}<a class="project-resource" href="{{ link.url }}">{% if link.label == 'DOI' %}Read the paper{% else %}{{ link.label }}{% endif %} {% include academic-icon.html name="arrow-up-right" %}</a>{% endfor %}
   </div></article>{% endfor %}
+</div></section>
+
+<section class="band" id="presentations"><div class="measure">
+  <div class="section-heading"><h2>Conference presentations</h2></div>
+  {% for talk in site.data.talks %}
+    <article class="project presentation">
+      <p class="meta">{{ talk.year }} <span>{{ talk.meeting | escape }}</span></p>
+      <div><h3>{{ talk.title | escape }}</h3>
+        {% if talk.url %}<a class="project-resource" href="{{ talk.url | escape }}">{{ talk.label | escape }} {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
+      </div>
+    </article>
+  {% endfor %}
 </div></section>
 
 <div class="band"><div class="measure service">

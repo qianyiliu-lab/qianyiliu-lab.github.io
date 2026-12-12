@@ -61,12 +61,13 @@
   let catalogue;
   function entries() {
     if (catalogue) return catalogue;
-    const list = [], add = (anchor,title,summary,tags='') => {
-      if (anchor && title && summary) list.push({anchor,title,summary,tags});
+    const list = [], add = (anchor,title,summary,tags='',zh='') => {
+      if (anchor && title && summary) list.push({anchor,title,summary,tags,zh});
     };
     for (const el of document.querySelectorAll('.paper[id]')) {
       add(el.id, content(el,'h4'), content(el,'.paper-takeaway') || content(el,'.journal'),
-        'paper publication article doi authors '+content(el,'.authors')+' '+content(el,'.journal')+' '+(el.querySelector('h4 a')?.href || ''));
+        'paper publication article doi authors '+content(el,'.authors')+' '+content(el,'.journal')+' '+(el.querySelector('h4 a')?.href || ''),
+        el.querySelector('.paper-takeaway')?.dataset.zh);
     }
     for (const el of document.querySelectorAll('#projects .project, #research article')) {
       const project = el.classList.contains('project');
@@ -76,6 +77,9 @@
     const section = (id, title, selector, tags) => add(id,title,content(document.getElementById(id),selector),tags);
     section('biography','Research overview','.bio-lead','research study studies hazards geohazards background');
     section('contact','Contact','.email','contact email reach touch address collaboration');
+    for (const talk of document.querySelectorAll('#presentations article')) {
+      add('presentations', content(talk,'h3'), content(talk,'p'), 'talk poster conference presentation meeting');
+    }
     for (const news of document.querySelectorAll('.news li')) {
       const summary = Array.from(news.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
       add('awards-news','News and awards',summary,'news');
@@ -88,6 +92,12 @@
     return catalogue = list;
   }
   const aliases = [
+    [/珠江三角洲|珠三角|珠江口|\bprd\b/g,' pearl river delta '],
+    [/热带气旋|热带风暴|台风|\btyphoons?\b/g,' tropical cyclone '],
+    [/纽约|纽约州/g,' new york '],[/东北部/g,' northeastern '],[/高程|海拔/g,' elevation '],
+    [/分辨率/g,' resolution '],[/地形/g,' terrain '],[/自监督/g,' self supervised '],
+    [/机器学习/g,' machine learning '],[/深度学习/g,' deep learning '],
+    [/会议|报告/g,' conference '],[/教育|学历|硕士|本科/g,' education '],[/澳门大学/g,' macau '],
     [/滑坡/g,' landslide '],[/洪水|洪涝/g,' flood '],[/火灾/g,' fire '],[/遥感/g,' remote sensing '],
     [/研究/g,' research '],[/论文/g,' paper '],[/项目/g,' project '],[/作者/g,' authors '],
     [/联系|邮箱/g,' contact '],[/奖项|获奖|海报/g,' awards poster '],[/教学|助教/g,' teaching '],[/简历/g,' cv ']
@@ -99,7 +109,11 @@
     const para = str => { const p=document.createElement('p'); p.textContent=str; el.append(p); };
     const link = item => { const a=document.createElement('a'); a.href='#'+item.anchor; a.textContent=item.title; el.append(a); };
     const query = aliases.reduce((s,[pattern,word])=>s.replace(pattern,word),text.toLowerCase());
-    const keys = [...new Set(words(query))];
+    const chinese = /[\u3400-\u9fff]/.test(text);
+    const summary = item => chinese && item.zh || item.summary;
+    const terms = [...new Set(words(query))];
+    const specific = terms.filter(k=>!['research','study','work','paper','project'].includes(k));
+    const keys = specific.length ? specific : terms;
     const ranked = entries().filter(item=>!paper || item.anchor===paper.id).map(item=>{
       const title = new Set(words(item.title)), tags = new Set(words(item.tags)), bodyText = new Set(words(item.summary));
       const score=keys.reduce((n,k)=>n+(title.has(k)?4:0)+(tags.has(k)?2:0)+(bodyText.has(k)?1:0),0);
@@ -108,14 +122,16 @@
     const authors = /\b(authors?|wrote|written|coauthors?)\b/.test(query);
     const record = paper && entries().find(item=>item.anchor===paper.id);
     if (record && (authors || ranked.length || /\b(summary|summarize|results?|findings?|subject|year|venue|published)\b|摘要|总结|结论|发表/.test(query))) {
-      para(authors ? paper.authors : /\b(year|venue|published)\b|发表/.test(query) ? paper.venue : record.summary);
+      para(authors ? paper.authors : /\b(year|venue|published)\b|发表/.test(query) ? paper.venue : summary(record));
       link(record);
     } else if (ranked.length) {
-      for (const {item} of ranked.slice(0,2)) {
-        para((authors && content(document.getElementById(item.anchor),'.authors')) || item.summary); link(item);
+      const translated = chinese && ranked.find(r=>r.item.zh && r.score>=ranked[0].score*.75);
+      for (const {item} of translated ? [translated] : ranked.slice(0,2)) {
+        para((authors && content(document.getElementById(item.anchor),'.authors')) || summary(item)); link(item);
       }
     } else {
-      para(paper ? 'No matching detail in this paper\'s homepage record.' : 'No matching homepage entry. Try a topic such as landslides, remote sensing, or teaching.');
+      para(chinese ? '公开资料中没有找到匹配内容。可尝试“滑坡”“台风”或“教育经历”。' :
+        paper ? 'No matching detail in this paper\'s homepage record.' : 'No matching homepage entry. Try a topic such as landslides, remote sensing, or teaching.');
       if (record) link(record);
     }
   }
@@ -246,7 +262,9 @@
       const sources = document.createElement('div'); sources.className = 'qa-sources';
       for (const key of new Set(Array.isArray(data.sources) ? data.sources : [])) {
         if (!Object.hasOwn(topics,key)) continue;
-        const a = document.createElement('a'); a.href = '#' + key; a.textContent = topics[key]; sources.append(a);
+        const a = document.createElement('a');
+        const selected = key === 'publications' && paper;
+        a.href = '#' + (selected ? paper.id : key); a.textContent = selected ? paper.venue : topics[key]; sources.append(a);
       }
       if (sources.childElementCount) {
         const label = document.createElement('span'); label.textContent = 'Sources';

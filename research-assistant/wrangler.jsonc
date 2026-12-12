@@ -1,6 +1,7 @@
 {
   "name": "qianyi-research-assistant",
   "main": "src/index.js",
+  "build": { "command": "ruby content/generate.rb --write" },
   "compatibility_date": "2026-05-01",
   "workers_dev": true,
   "preview_urls": false,

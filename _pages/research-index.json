@@ -1,0 +1,34 @@
+---
+layout: null
+permalink: /assets/data/research-index.json
+sitemap: false
+---
+{% capture research %}{% for r in site.data.research %}
+{{ r.title }}: {{ r.description }} Topics: {{ r.keywords | join: ', ' }}
+{% endfor %}{% endcapture %}
+{% capture papers %}{% for p in site.data.publications %}
+{{ p.status | default: 'Published' }}: {{ p.title }}. {{ p.authors | remove: '**' }}. {{ p.venue }} ({{ p.year }}).{% unless p.status == 'Under Review' %} {{ p.doi }} {{ p.takeaway }} {{ p.figure.caption }}{% endunless %}
+{% endfor %}{% endcapture %}
+{% capture projects %}{% for p in site.data.projects %}
+{{ p.title }} ({{ p.status }}): {{ p.summary }} Methods: {{ p.methods }}{% for link in p.links %} {{ link.label }}: {{ link.url }}{% endfor %}
+{% endfor %}{% endcapture %}
+{% capture news %}{% for n in site.data.news %}{% unless n.date == 'TODO' %}
+{{ n.date }}: {{ n.text }}{% endunless %}{% endfor %}{% for t in site.data.talks %}
+{{ t.meeting }} ({{ t.year }}): {{ t.title }}
+{% endfor %}{% endcapture %}
+{% capture teaching %}{% for c in site.data.teaching %}
+{{ c.course }}: {{ c.role }}, {{ c.institution }}{% unless c.semester contains 'TODO' %} {{ c.semester }}{% endunless %}
+{% endfor %}{% endcapture %}
+{% capture cv %}{{ site.author.name }}, {{ site.author.bio }}, {{ site.author.employer }}. CV: {{ site.author.cv | absolute_url }}
+{% for e in site.data.education %}{{ e.program }}, {{ e.school }}, {{ e.year }}
+{% endfor %}{% endcapture %}
+{% capture contact %}{{ site.author.name }}, {{ site.author.employer }}, {{ site.author.location }}. Email: {{ site.author.email }}. ORCID: {{ site.author.orcid }}. Google Scholar: https://scholar.google.com/citations?user={{ site.google_scholar_id }}. LinkedIn: https://www.linkedin.com/in/{{ site.author.linkedin }}. GitHub: https://github.com/{{ site.author.github }}{% endcapture %}
+{
+  "research": {{ research | strip | jsonify }},
+  "publications": {{ papers | strip | jsonify }},
+  "projects": {{ projects | strip | jsonify }},
+  "awards-news": {{ news | strip | jsonify }},
+  "teaching": {{ teaching | strip | jsonify }},
+  "cv": {{ cv | strip | jsonify }},
+  "contact": {{ contact | strip | jsonify }}
+}

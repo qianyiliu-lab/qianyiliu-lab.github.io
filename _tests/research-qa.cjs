@@ -61,6 +61,11 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
         await box.locator('.qa-turn').getByText('qianyi.liu@stonybrook.edu',{exact:true}).waitFor();
         assert.equal(posts,0);
         if(width===1024)assert.equal(checks,0,'preview does not contact the Worker');
+        await input.fill('你们的珠三角研究用了多少场台风？');await input.press('Enter');
+        const result=box.locator('.qa-turn:not(.qa-user)').last();
+        assert.match(await result.innerText(),/78 场热带气旋/);
+        assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-gsf-2026-102355');
+        assert.equal(posts,0);
         await summary.click();
       }
       const bounds=await box.boundingBox();

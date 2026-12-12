@@ -4,6 +4,12 @@
   venue: "Geoscience Frontiers"
   year: 2026
   doi: "10.1016/j.gsf.2026.102355"
+  takeaway_zh: "研究以珠江三角洲为例，模拟了 1960 至 2022 年间的 78 场热带气旋，绘制了 30 米分辨率的洪水易发性图。在检验的 17 个影响因素中，高程对模型预测的影响最大。"
+  cite_key: Liu2026Flood
+  bib_authors: "Liu, Qianyi and Gao, Liang and Du, Haoxuan and Pei, Te and Kuok, Sin-Chi and Chen, Si"
+  volume: "17"
+  issue: "5"
+  pages: "102355"
   takeaway: "We mapped flood susceptibility at 30 m resolution using simulations of 78 tropical cyclones from 1960 to 2022. Elevation had the strongest influence on the model's predictions among the 17 factors we tested."
   workflow: "https://ars.els-cdn.com/content/image/1-s2.0-S167498712600109X-gr6.jpg"
   # Both files are unmodified publisher renditions. The full image is loaded only on request.
@@ -33,6 +39,12 @@
   venue: "PLOS ONE"
   year: 2021
   doi: "10.1371/journal.pone.0255857"
+  takeaway_zh: "研究对两个异常月份进行调整后，优化的 SARIMA 模型对 2018 和 2019 年中国火灾总数的预测都更接近统计记录。"
+  cite_key: Ma2021Fire
+  bib_authors: "Ma, Shuqi and Liu, Qianyi and Zhang, Yudong"
+  volume: "16"
+  issue: "8"
+  pages: "e0255857"
   takeaway: "After two outlying months were adjusted, the SARIMA model predicted annual fire totals closer to China's reported counts in both 2018 and 2019."
   # Unmodified publisher PNG ("larger image"), not a reconstruction or generated illustration.
   # Download: https://journals.plos.org/plosone/article/figure/image?download=&id=10.1371%2Fjournal.pone.0255857.g008&size=large

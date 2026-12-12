@@ -1,0 +1,10 @@
+{
+  "src": "/images/hudson-slope.webp",
+  "classes": [
+    {"min": 0,  "color": "#e3f4ef", "label": "0–5°"},
+    {"min": 5,  "color": "#95d6cc", "label": "5–15°"},
+    {"min": 15, "color": "#409ebc", "label": "15–30°"},
+    {"min": 30, "color": "#2158a0", "label": "30–45°"},
+    {"min": 45, "color": "#152753", "label": "≥45°"}
+  ]
+}
