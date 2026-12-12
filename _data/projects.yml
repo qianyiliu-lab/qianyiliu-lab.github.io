@@ -14,10 +14,12 @@
   id: "landslide-mapping"
   status: "Under review"
   image_path: "images/projects/landslide-susceptibility-map.jpg"
-  summary: "I test landslide models on areas held out of training and examine how the influence of terrain varies from place to place. I treat locations without a recorded landslide as unlabeled rather than assuming they are stable."
+  summary: "In the New York tri-state area, I study how the influence of slope, drainage, and other local conditions varies across the landscape. I test the models in areas excluded from training to see how well they generalize."
   methods: "Landslide inventory analysis, PU learning, CatBoost, spatial cross-validation, SHAP, causal analysis, GIS."
   outputs: "Landslide susceptibility map, spatial cluster map, feature importance and interpretation plots."
-  links: []
+  links:
+    - label: "Related preprint on ESS Open Archive"
+      url: "https://doi.org/10.22541/essoar.176833421.14853193/v1"
   todo: "TODO: Add paper, poster, code, and representative figure links when available; add the publication link after acceptance."
 
 - title: "Self-Supervised Learning for Small-Sample Landslide Susceptibility Mapping"

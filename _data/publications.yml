@@ -4,7 +4,7 @@
   venue: "Geoscience Frontiers"
   year: 2026
   doi: "10.1016/j.gsf.2026.102355"
-  takeaway: "We used flood simulations from 78 tropical cyclones to train an ensemble model and mapped where flooding is more likely across the Pearl River Delta."
+  takeaway: "We mapped flood susceptibility at 30 m resolution using simulations of 78 tropical cyclones from 1960 to 2022. Elevation had the strongest influence on the model's predictions among the 17 factors we tested."
   workflow: "https://ars.els-cdn.com/content/image/1-s2.0-S167498712600109X-gr6.jpg"
   # Both files are unmodified publisher renditions. The full image is loaded only on request.
   figure:

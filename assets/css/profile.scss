@@ -127,6 +127,7 @@ summary { cursor: pointer; }
 .research-grid article { display: flex; flex-direction: column; min-width: 0; }
 .research-grid figure { margin: 0; }
 .research-grid img { display: block; width: 100%; aspect-ratio: 1.85; object-fit: cover; border-radius: 6px; }
+#landslide-transfer img { filter: brightness(1.25); }
 .research-grid figcaption { margin-top: 6px; font-size: 12px; }
 .research-grid figcaption a { text-decoration: none; color: var(--secondary); }
 .research-grid figcaption a:hover { text-decoration: underline; }
@@ -202,7 +203,7 @@ summary { cursor: pointer; }
 }
 @media print {
   body { color: black; font-size: 11pt; }
-  .mast, .skip-link, .view-strip, .satellite-image, .cover-actions, .survey-lens, .map-station { display: none !important; }
+  .mast, .skip-link, .view-strip, .satellite-image, .cover-actions, .survey-lens { display: none !important; }
   .estuary { background: white; color: black; }
   .estuary picture, .estuary::before { display: none; }
   .fields, .institution { color: black; }

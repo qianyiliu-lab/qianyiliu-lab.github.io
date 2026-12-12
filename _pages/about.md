@@ -9,38 +9,43 @@ redirect_from:
 ---
 
 {% assign author = site.author %}
+{% assign terrain = site.data.study_maps.terrain %}
+{% assign satellite = site.data.study_maps.satellite %}
 <header id="about-me" class="estuary" data-view="terrain">
   <picture>
-    <img src="{{ '/images/barry-arm-relief.webp' | relative_url }}?v=geo1" width="1920" height="1080" fetchpriority="high" alt="North-up shaded relief of Barry Arm, Alaska, with elevation contours at 100 metre intervals.">
+    <img src="{{ terrain.src | relative_url }}" width="{{ terrain.width }}" height="{{ terrain.height }}" fetchpriority="high" data-grid='{{ terrain | jsonify | escape }}' alt="{{ terrain.alt | escape }}">
   </picture>
-  <img class="satellite-image" width="1920" height="1080" data-src="{{ '/images/barry-arm-satellite.webp' | relative_url }}" data-bounds='{{ site.data.barry_arm_terrain | jsonify }}' alt="Sentinel-2 view of the same fjord and surrounding glaciers." hidden>
+  <img class="satellite-image" width="{{ satellite.width }}" height="{{ satellite.height }}" data-src="{{ satellite.src | relative_url }}" data-grid='{{ satellite | jsonify | escape }}' alt="{{ satellite.alt | escape }}" hidden>
   <div class="measure cover-inner">
     <h1>{{ author.name }}</h1>
     <p class="role">{{ author.bio }}</p>
     <p class="institution">{{ author.employer }}</p>
-    <p class="fields">I use geospatial AI and remote sensing to map where landslides and floods are most likely to occur.</p>
+    <p class="fields">I use geospatial AI and remote sensing to map landslide and flood susceptibility.</p>
     <div class="cover-actions">
       <a class="cover-papers" href="#publications">View papers {% include academic-icon.html name="arrow-right" %}</a>
       <button class="ask-launch" type="button" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %}<span>Research Q&amp;A</span></button>
     </div>
   </div>
-  <a class="map-station" hidden href="https://www.usgs.gov/data/select-model-results-simulations-hypothetical-rapid-failures-landslides-barry-arm-prince" data-lat="61.1043" data-lon="-148.1655" title="USGS landslide simulation: virtual gauge 1 at 61.1043° N, 148.1655° W">
-    <span class="station-point" aria-hidden="true"></span>
-    <span class="station-label">Barry Arm, Alaska {% include academic-icon.html name="arrow-up-right" %}<small>USGS simulation &middot; Gauge 1</small></span>
-  </a>
   <div class="view-strip"><div class="measure view-row">
-    <div class="view-site">{% include academic-icon.html name="map-pin" %}<strong>Barry Arm, Alaska</strong><span data-coordinate title="Approximate NAD83 map coordinate">61.116&deg; N &nbsp;148.208&deg; W</span></div>
-    <span class="view-source">
-      <a data-credit="terrain" href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" title="USGS 3DEP shaded relief with 100 m contours">USGS 3DEP<span> &middot; 100 m contours</span></a>
-      <a data-credit="satellite" href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_6VVN_20240719_0_L2A" title="Contains modified Copernicus Sentinel data (2024)" hidden>Sentinel-2<span> &middot; 19 Jul 2024</span></a>
-    </span>
+    <div class="view-site">
+      {% for entry in site.data.study_maps %}
+        {% assign map = entry[1] %}
+        <div data-credit="{{ entry[0] }}"{% unless entry[0] == 'terrain' %} hidden{% endunless %}>
+          <a class="study-link" href="#{{ map.anchor }}" aria-label="{{ map.place | escape }}: {{ map.label }}">{% include academic-icon.html name="map-pin" %}{{ map.place | escape }} <span>{{ map.label }}</span>{% include academic-icon.html name="arrow-right" %}</a>
+          <a class="map-source" href="{{ map.source }}" title="{{ map.alt | escape }}">{{ map.credit }} &middot; {{ map.detail }}</a>
+        </div>
+      {% endfor %}
+    </div>
     <button type="button" class="survey-toggle" aria-label="Survey lens" aria-pressed="false" hidden>{% include academic-icon.html name="scan-search" %}</button>
-    <div class="view-switch" role="group" aria-label="Landscape view" hidden>
-      <button type="button" data-view="terrain" aria-pressed="true">{% include academic-icon.html name="mountain" %}Terrain</button>
-      <button type="button" data-view="satellite" aria-pressed="false">{% include academic-icon.html name="satellite" %}Satellite</button>
-      <button type="button" class="view-play" aria-label="Play layer comparison" title="Play layer comparison"><span data-play-icon>{% include academic-icon.html name="play" %}</span><span data-pause-icon hidden>{% include academic-icon.html name="pause" %}</span></button>
+    <div class="view-switch" role="group" aria-label="Research regions" hidden>
+      {% for entry in site.data.study_maps %}
+        {% assign map = entry[1] %}
+        <button type="button" data-view="{{ entry[0] }}" aria-pressed="{% if entry[0] == 'terrain' %}true{% else %}false{% endif %}" title="{{ map.place | escape }}">{% include academic-icon.html name=map.icon %}{{ map.topic }}</button>
+      {% endfor %}
+      <button type="button" class="view-play" aria-label="Play region slideshow" title="Play region slideshow"><span data-play-icon>{% include academic-icon.html name="play" %}</span><span data-pause-icon hidden>{% include academic-icon.html name="pause" %}</span></button>
     </div>
     <span class="view-scale" hidden role="img" aria-label="North up">
+      <span class="map-coordinate" data-coordinate aria-hidden="true"></span>
       <span class="north-arrow" aria-hidden="true">N<svg viewBox="0 0 20 24" width="20" height="24" focusable="false"><path d="M10 1 18 22 10 17 2 22Z" fill="#fff" stroke="currentColor"/><path d="M10 1v16l-8 5Z" fill="currentColor"/></svg></span>
       <span class="scale-bar" aria-hidden="true"><span>0</span><span data-distance></span></span>
     </span>
@@ -52,8 +57,8 @@ redirect_from:
   <section id="biography" class="bio" aria-labelledby="profile-heading">
     <h2 id="profile-heading">About me</h2>
     <img src="{{ author.avatar | relative_url }}" width="1279" height="1288" decoding="async" alt="Portrait of Qianyi Liu">
-    <p class="bio-lead">I study how reliably we can map geohazards when records of past events are incomplete.</p>
-    <p class="bio-detail">My colleagues and I used simulations of 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility in the Pearl River Delta</a>. In my <a href="#landslide-transfer">landslide research</a>, I test whether machine learning models trained in one region can identify susceptible slopes in another.</p>
+    <p class="bio-lead">I study how machine learning can identify unstable slopes when landslide records are incomplete.</p>
+    <p class="bio-detail">In the <a href="#project-landslide-mapping">northeastern United States</a>, I investigate why the factors behind landslides vary from one place to another. In the <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">Pearl River Delta</a>, my colleagues and I used simulations of 78 tropical cyclones to map flood susceptibility.</p>
     <div class="bio-actions">
       {% include profile-links.html scholar="true" label="Email and academic profiles" %}
     </div>

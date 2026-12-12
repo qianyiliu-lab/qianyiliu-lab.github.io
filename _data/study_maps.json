@@ -1,0 +1,40 @@
+{
+  "terrain": {
+    "width": 2400,
+    "height": 1350,
+    "step": 12,
+    "west": -74.2160508,
+    "south": 41.2710668,
+    "east": -73.8719492,
+    "north": 41.4169332,
+    "src": "/images/hudson-relief.webp",
+    "alt": "Shaded relief of the Hudson Highlands in New York, with 50 m contours. Regional terrain, not a landslide prediction.",
+    "place": "Hudson Highlands, NY",
+    "topic": "Landslides",
+    "icon": "mountain",
+    "label": "View project",
+    "anchor": "project-landslide-mapping",
+    "credit": "USGS 3DEP",
+    "detail": "50 m contours",
+    "source": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+  },
+  "satellite": {
+    "width": 2400,
+    "height": 1350,
+    "step": 36,
+    "west": 113.1016493,
+    "south": 22.1175569,
+    "east": 113.9403507,
+    "north": 22.5564431,
+    "src": "/images/pearl-delta-2022.webp",
+    "alt": "The Pearl River Delta and its estuary in a Sentinel-2 observation. Regional imagery, not simulated flood extent.",
+    "place": "Pearl River Delta, China",
+    "topic": "Floods",
+    "icon": "waves",
+    "label": "Read paper",
+    "anchor": "paper-10-1016-j-gsf-2026-102355",
+    "credit": "Sentinel-2B",
+    "detail": "4 Apr 2022",
+    "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_49QGE_20220404_0_L2A"
+  }
+}

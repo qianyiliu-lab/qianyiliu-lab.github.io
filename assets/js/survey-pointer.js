@@ -26,7 +26,7 @@
   // areas of controls, even when their labels occupy only a small part.
   function measure() {
     const box = cover.getBoundingClientRect(), host = hero.getBoundingClientRect();
-    const blocked = Array.from(hero.querySelectorAll('a, button, summary, .station-label, .station-point, .view-strip, .view-scale'), el => el.getBoundingClientRect());
+    const blocked = Array.from(hero.querySelectorAll('a, button, summary, .view-strip, .view-scale'), el => el.getBoundingClientRect());
     const walk = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (walk.nextNode()) {
       const text = walk.currentNode;
@@ -78,7 +78,7 @@
   }
 
   function showLens(x, y) {
-    if (!cover.complete || !cover.naturalWidth || hero.dataset.view === 'comparison' || hero.hasAttribute('data-blending')) return false;
+    if (!cover.complete || !cover.naturalWidth || hero.hasAttribute('data-blending')) return false;
     const b = bounds || (bounds = measure());
     if (x < b.box.left + b.box.width * .46 || !overlap(x, y, 0, 0, b.photo) ||
         b.blocked.some(r => overlap(x,y,0,0,r,2))) return false;
