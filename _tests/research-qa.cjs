@@ -65,6 +65,10 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
         const result=box.locator('.qa-turn:not(.qa-user)').last();
         assert.match(await result.innerText(),/78 场热带气旋/);
         assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-gsf-2026-102355');
+        await input.fill('珠三角复合洪水');await input.press('Enter');
+        assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-envsoft-2026-107291');
+        await input.fill('AGU 2026 posters');await input.press('Enter');
+        assert.deepEqual(await result.locator('a').evaluateAll(links=>links.map(a=>a.hash)),['#agu26-nh43f-vr9085','#agu26-nh23f-vr9579']);
         assert.equal(posts,0);
         await summary.click();
       }

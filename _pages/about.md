@@ -58,7 +58,7 @@ redirect_from:
     <h2 id="profile-heading">About me</h2>
     <img src="{{ author.avatar | relative_url }}" width="1279" height="1288" decoding="async" alt="Portrait of Qianyi Liu">
     <p class="bio-lead">I study how machine learning can identify unstable slopes when landslide records are incomplete.</p>
-    <p class="bio-detail">In the <a href="#project-landslide-mapping">northeastern United States</a>, I investigate why the factors behind landslides vary from one place to another. In the <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">Pearl River Delta</a>, my colleagues and I used simulations of 78 tropical cyclones to map flood susceptibility.</p>
+    <p class="bio-detail">In the <a href="#project-landslide-mapping">northeastern United States</a>, I investigate why the factors behind landslides vary from one place to another. In the Pearl River Delta, my colleagues and I used simulations of 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility</a>. In a related study, we examined how different processes combine to cause <a href="#paper-{{ '10.1016/j.envsoft.2026.107291' | slugify }}">compound flooding</a>.</p>
     <div class="bio-actions">
       {% include profile-links.html scholar="true" label="Email and academic profiles" %}
     </div>
@@ -127,8 +127,8 @@ redirect_from:
 <section class="band" id="presentations"><div class="measure">
   <div class="section-heading"><h2>Conference presentations</h2></div>
   {% for talk in site.data.talks %}
-    <article class="project presentation">
-      <p class="meta">{{ talk.year }} <span>{{ talk.meeting | escape }}</span></p>
+    <article class="project presentation"{% if talk.id %} id="{{ talk.id | escape }}"{% endif %}>
+      <p class="meta">{% if talk.month_day %}{{ talk.month_day | escape }}, {% endif %}{{ talk.year }} <span>{{ talk.meeting | escape }}</span>{% if talk.number %} <span>{{ talk.number | escape }}</span>{% endif %}</p>
       <div><h3>{{ talk.title | escape }}</h3>
         {% if talk.url %}<a class="project-resource" href="{{ talk.url | escape }}">{{ talk.label | escape }} {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
       </div>

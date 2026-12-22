@@ -1,4 +1,18 @@
 - year: 2026
+  id: "agu26-nh43f-vr9085"
+  month_day: "December 10"
+  meeting: "AGU26 · Virtual poster"
+  number: "NH43F-VR9085"
+  title: "Dual View Self-Supervised Learning for Landslide Susceptibility Mapping: Effects of Pretext Tasks on Predictive Performance and Stability"
+- year: 2026
+  id: "agu26-nh23f-vr9579"
+  month_day: "December 8"
+  meeting: "AGU26 · Virtual poster"
+  number: "NH23F-VR9579"
+  title: "A Spatial Validation and Explainable Machine Learning Framework for Identifying Spatially Varying Controls on Landslide Susceptibility"
+  url: "https://doi.org/10.22541/essoar.15014270/v1"
+  label: "ESS Open Archive"
+- year: 2026
   meeting: "NSF NHERI GSC Mini-Conference"
   title: "Uncovering Spatial Heterogeneity in Landslide Controls through a Causality-Aware and Explainable Machine Learning Framework"
   url: "https://www.linkedin.com/feed/update/urn:li:share:7468323975417413632/"

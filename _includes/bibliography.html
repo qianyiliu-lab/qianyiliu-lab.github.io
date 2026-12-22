@@ -30,10 +30,10 @@
         <template class="bib-entry">@article{ {{- paper.cite_key | escape -}},
   author = { {{- paper.bib_authors | escape -}} },
   title = { {{- paper.title | escape | replace: 'SARIMA', '&#123;SARIMA&#125;' -}} },
-  journal = { {{- paper.venue | escape -}} },
-  year = { {{- paper.year -}} },
-  volume = { {{- paper.volume -}} },
-  number = { {{- paper.issue -}} },
+  journal = { {{- paper.venue | escape | replace: '&amp;', '&#92;&amp;' -}} },
+  year = { {{- paper.year -}} },{% if paper.volume %}
+  volume = { {{- paper.volume -}} },{% endif %}{% if paper.issue %}
+  number = { {{- paper.issue -}} },{% endif %}
   pages = { {{- paper.pages -}} },
   doi = { {{- doi | escape -}} }
 }</template>

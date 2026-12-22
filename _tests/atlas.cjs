@@ -31,15 +31,26 @@ const shots = process.argv[3];
       await page.evaluate(() => document.querySelector('#publications').scrollIntoView());
       await shot('papers');
       const buttons = page.locator('.copy-bib');
-      assert.equal(await buttons.count(),2);
+      assert.equal(await buttons.count(),await page.locator('.paper[id]').count());
+      assert.equal(await page.locator('#paper-10-1016-j-envsoft-2026-107291 .copy-bib').count(),1);
       for (const button of await buttons.all()) {
         await button.click();
         const entry = width<800 ? await button.locator('..').locator('textarea').inputValue() : await page.evaluate(()=>window.copied);
         assert.match(entry,/^@article\{\w+,/);
         const url = await button.locator('..').locator('a').first().getAttribute('href');
         assert.ok(entry.includes('doi = {' + url.slice('https://doi.org/'.length) + '}'));
+        if (url.endsWith('10.1016/j.envsoft.2026.107291')) {
+          assert.ok(entry.includes('journal = {Environmental Modelling \\& Software}'));
+          assert.ok(entry.includes('pages = {107291}'));
+          assert.doesNotMatch(entry, /(?:number|volume) = \{\s*\}/);
+        }
       }
-      assert.equal(await page.locator('#presentations article').count(),3);
+      for (const id of ['nh43f-vr9085','nh23f-vr9579']) {
+        const anchor = '#agu26-' + id;
+        assert.equal(await page.locator('#projects a[href="'+anchor+'"]').count(),1);
+        assert.ok((await page.locator('#presentations '+anchor+' .meta').innerText()).includes(id.toUpperCase()));
+      }
+      assert.equal(await page.locator('#agu26-nh23f-vr9579 a').getAttribute('href'),'https://doi.org/10.22541/essoar.15014270/v1');
       assert.equal(await page.locator('script[src*="leaflet.js"]').count(),0);
       await page.locator('.atlas-open').click();
       const dialog = page.locator('#research-atlas');

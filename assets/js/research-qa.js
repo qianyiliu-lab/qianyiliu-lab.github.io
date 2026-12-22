@@ -78,7 +78,8 @@
     section('biography','Research overview','.bio-lead','research study studies hazards geohazards background');
     section('contact','Contact','.email','contact email reach touch address collaboration');
     for (const talk of document.querySelectorAll('#presentations article')) {
-      add('presentations', content(talk,'h3'), content(talk,'p'), 'talk poster conference presentation meeting');
+      const meeting = content(talk,'p');
+      add(talk.id || 'presentations', content(talk,'h3'), meeting, 'talk poster conference presentation meeting ' + meeting.replace(/\bAGU(\d{2})\b/g,'AGU 20$1'));
     }
     for (const news of document.querySelectorAll('.news li')) {
       const summary = Array.from(news.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
@@ -92,7 +93,8 @@
     return catalogue = list;
   }
   const aliases = [
-    [/珠江三角洲|珠三角|珠江口|\bprd\b/g,' pearl river delta '],
+    [/珠江三角洲|珠三角|珠江口|\bpearl river delta\b/g,' prd '],
+    [/复合洪水|复合洪涝/g,' compound flood '],
     [/热带气旋|热带风暴|台风|\btyphoons?\b/g,' tropical cyclone '],
     [/纽约|纽约州/g,' new york '],[/东北部/g,' northeastern '],[/高程|海拔/g,' elevation '],
     [/分辨率/g,' resolution '],[/地形/g,' terrain '],[/自监督/g,' self supervised '],
@@ -103,7 +105,8 @@
     [/联系|邮箱/g,' contact '],[/奖项|获奖|海报/g,' awards poster '],[/教学|助教/g,' teaching '],[/简历/g,' cv ']
   ];
   const skip = new Set('a an and are about by can could describe did do does for from how i in is it liu me my of on or qianyi tell that the their there these this to uses was what where which who with would you your'.split(' '));
-  const words = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w=>!skip.has(w))
+  // Match the region as one query term, retaining the individual words in the index.
+  const words = s => (s.toLowerCase().replace(/\bpearl river delta\b/g,'prd $&').match(/[a-z0-9]+/g) || []).filter(w=>!skip.has(w))
     .map(w=>w.length>4 && w.endsWith('s') ? w.slice(0,-1) : w);
   function localAnswer(el,text) {
     const para = str => { const p=document.createElement('p'); p.textContent=str; el.append(p); };

@@ -34,6 +34,18 @@
     - "TODO: Add links to PDF, code, data, and BibTeX when available."
 
 - selected: true
+  title: "An Event-Ensemble Workflow Linking Physics-Based Compound-Flood Simulation, Process Decomposition, and Frequency Analysis in the Pearl River Delta"
+  authors: "Haoxuan Du, Liang Gao, Kai Fei, **Qianyi Liu**, and Limin Zhang"
+  venue: "Environmental Modelling & Software"
+  year: 2026
+  doi: "10.1016/j.envsoft.2026.107291"
+  cite_key: Du2026CompoundFlood
+  bib_authors: "Du, Haoxuan and Gao, Liang and Fei, Kai and Liu, Qianyi and Zhang, Limin"
+  pages: "107291"
+  takeaway: "We simulated a range of flood events in the Pearl River Delta to examine how different processes contribute to compound flooding and how often it occurs."
+  takeaway_zh: "我们模拟了珠江三角洲的一系列洪水事件，分析不同致洪过程对复合洪水的贡献及复合洪水的发生频率。"
+
+- selected: true
   title: "A prediction method of fire frequency: Based on the optimization of SARIMA model"
   authors: "Shuqi Ma, **Qianyi Liu**, and Yudong Zhang"
   venue: "PLOS ONE"
