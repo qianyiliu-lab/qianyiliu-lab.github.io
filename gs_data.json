@@ -2,9 +2,9 @@
   "schema_version": 2,
   "source": "google_scholar",
   "scholar_id": "UmPI1h0AAAAJ",
-  "checked_at": "2026-12-25T15:44:43.124199+00:00",
-  "updated": "2026-12-17T15:06:16.735460+00:00",
-  "citedby": 50,
+  "checked_at": "2026-12-26T14:54:58.699666+00:00",
+  "updated": "2026-12-26T14:54:58.699666+00:00",
+  "citedby": 51,
   "publications": {
     "UmPI1h0AAAAJ:9yKSN-GCB0IC": {
       "author_pub_id": "UmPI1h0AAAAJ:9yKSN-GCB0IC",
@@ -12,7 +12,7 @@
         "title": "Integrating Explainable Ensemble Machine Learning with Hydrodynamic Modeling to Assess Tropical Cyclone-Induced Flood Susceptibility"
       },
       "num_citations": 2,
-      "updated": "2026-12-17T15:06:16.735460+00:00"
+      "updated": "2026-12-26T14:54:58.699666+00:00"
     },
     "UmPI1h0AAAAJ:u5HHmVD_uO8C": {
       "author_pub_id": "UmPI1h0AAAAJ:u5HHmVD_uO8C",
@@ -20,11 +20,11 @@
         "title": "A prediction method of fire frequency: Based on the optimization of SARIMA model"
       },
       "num_citations": 47,
-      "updated": "2026-12-17T15:06:16.735460+00:00"
+      "updated": "2026-12-26T14:54:58.699666+00:00"
     }
   },
   "hindex": 2,
-  "hindex_updated": "2026-12-17T15:06:16.735460+00:00",
+  "hindex_updated": "2026-12-26T14:54:58.699666+00:00",
   "cites_per_year": {
     "2022": 8,
     "2023": 13,
@@ -32,6 +32,6 @@
     "2025": 9,
     "2026": 5
   },
-  "years_updated": "2026-12-17T15:06:16.735460+00:00",
-  "scholar_status": "unavailable"
+  "years_updated": "2026-12-26T14:54:58.699666+00:00",
+  "scholar_status": "complete"
 }
