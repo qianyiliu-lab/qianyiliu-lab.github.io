@@ -8,7 +8,11 @@
   {% assign canonical_url = page.url | replace: "index.html", "" | prepend: site.url %}
 {% endif %}
 
-<title>{{ site.title }} - Homepage</title>
+{% assign seo_title = page.title | default: site.title %}
+{% if page.layout == 'profile' %}
+  {% capture seo_title %}{{ site.author.name }} | Geospatial AI & Geohazards | {{ site.author.employer }}{% endcapture %}
+{% endif %}
+<title>{{ seo_title | escape_once }}</title>
 
 {% assign seo_description = page.description | default: page.excerpt | default: site.description %}
 {% if seo_description %}
@@ -30,9 +34,19 @@
   {% assign seo_author_twitter = seo_author_twitter | replace: "@", "" %}
 {% endif %}
 
-<meta property="og:locale" content="en">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:title" content="{{ site.title }}">
+<meta property="og:title" content="{{ seo_title | escape_once }}">
+{% if page.layout == 'profile' %}
+  {% assign portrait = site.author.avatar | absolute_url %}
+  <meta name="author" content="{{ site.author.name | escape }}">
+  <meta property="og:type" content="profile">
+  <meta property="og:image" content="{{ portrait | escape }}">
+  <meta property="og:image:alt" content="Portrait of {{ site.author.name | escape }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="{{ portrait | escape }}">
+  {% include profile-schema.html %}
+{% endif %}
 
 {% if seo_url %}
   <link rel="canonical" href="{{ page.url | prepend: seo_url | replace: "/index.html", "/" }}">

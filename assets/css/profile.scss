@@ -55,17 +55,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .mobile-nav summary::-webkit-details-marker { display: none; }
 .mobile-nav ul { display: block; position: absolute; right: 32px; top: calc(100% + 3px); width: max-content; min-width: 208px; max-width: calc(100% - 32px); max-height: calc(100dvh - 76px); overflow: auto; overscroll-behavior: contain;
   border: 1px solid var(--rule); border-radius: 5px; padding: 6px; background: var(--paper); box-shadow: 0 8px 20px rgba(15,38,50,.14); }
-.mobile-nav ul a { display: flex; align-items: center; min-height: 44px; padding: 7px 13px; }
+.mobile-nav ul a { display: flex; align-items: center; min-height: 44px; padding: 7px 13px; overflow-wrap: anywhere; }
 .mobile-nav a[aria-current="location"] { box-shadow: inset 2px 0 currentColor; background: #edf3f6; }
 .mobile-nav ul a:hover { background: var(--wash); }
 // Measure space in text units so enlarged type gets the compact menu, too.
-@container mast (min-width: 56em) {
+@container mast (min-width: 62em) {
   .wordmark { margin-right: 0; }
   .desktop-nav { display: block; margin-inline: auto; }
   .mobile-nav { display: none; }
   .cv-verb { display: inline; }
 }
-@container mast (max-width: 63em) {
+@container mast (max-width: 68em) {
   .desktop-nav a { padding-inline: 6px; }
 }
 @import "landscape";
@@ -87,7 +87,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 }
 .introduction h2 { font-size: 27px; line-height: 1.25; }
 .bio-lead { grid-area: lead; margin-block: 18px 12px; font: 470 1.18rem/1.5 var(--sans); text-wrap: pretty; }
-.bio-detail { grid-area: detail; font-size: 1rem; line-height: 1.72; color: var(--secondary); }
+.bio-detail { grid-area: detail; font-size: 1rem; line-height: 1.66; color: var(--secondary); }
+.bio-detail p + p { margin-top: 12px; }
 .bio-detail a { text-decoration-color: #a7c3f4; }
 .bio-detail a:hover { text-decoration-color: currentColor; }
 .bio-actions { grid-area: links; margin: 14px 0 0 -12px; }
@@ -95,9 +96,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .bio-actions .profile-links__link:hover { color: var(--blue); }
 .news { margin: 18px 0 0; }
 .news li { position: relative; padding-right: 32px; font-size: .95rem; line-height: 1.58; color: #293a4d; }
-.news li + li { margin-top: 22px; }
+.news li + li { margin-top: 17px; }
 .news-meta { display: block; margin-bottom: 4px; color: var(--blue); font-size: 13px; font-weight: 590; }
-.news a { position: absolute; top: 0; right: 0; width: 100%; height: 100%; text-align: right; color: #52687e; font-size: 20px; line-height: 1; }
+.news a { position: absolute; top: 0; right: 0; width: 100%; height: 100%; text-align: right; color: #52687e; font-size: 18px; line-height: 1; }
 .news li:has(a:hover), .news a:hover { color: var(--blue); }
 .meta { color: var(--secondary); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .band { padding-block: 64px; }
@@ -140,14 +141,23 @@ summary { cursor: pointer; }
 .project h3 { max-width: 55ch; }
 .project p:not(.meta), .service p { max-width: 76ch; margin-top: 10px; color: var(--secondary); }
 .project details, .service details { margin-block: 6px 0; }
-.project-resource { margin-top: 4px; }
+.project-resource { min-height: 40px; }
+.project-resources { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .service h2 { margin-bottom: 22px; }
 .service .degree strong { color: var(--ink); font-weight: 570; }
 .service .degree { font-size: .94rem; }
 #teaching > p { margin-bottom: 22px; max-width: 54ch; }
-.course + .course { margin-top: 18px; }
-.course h3 { font: 600 17px/1.4 var(--sans); }
-.course p { margin-top: 3px; }
+.courses { margin: 0; list-style: none; padding: 0; max-width: 34rem; }
+.course a { display: grid; grid-template-columns: max-content minmax(0,1fr) auto; gap: 16px; align-items: baseline; min-height: 46px; padding-block: 10px; font-size: .95rem; }
+.course a span:first-child { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.course a span:nth-child(2) { font-weight: 510; color: var(--ink); overflow-wrap: anywhere; }
+.course a:hover span { color: var(--blue); }
+.course p { margin-top: 0; font-size: .85rem; }
+.course { container: course / inline-size; }
+@container course (max-width: 20em) {
+  .course a { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .course a span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
 #cv > a { margin-top: 12px; }
 #contact { padding-block: 48px; background: #e9f2fc; }
 .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 26px; flex-wrap: wrap; }
@@ -222,9 +232,10 @@ summary { cursor: pointer; }
   background: transparent; border: 0; font: 600 .875rem/1.5 var(--sans); color: var(--blue); cursor: pointer;
   &:hover { text-decoration: underline; text-underline-offset: .22em; }
 }
+.copy-bib:not([hidden]) { min-width: 5rem; }
 .atlas-open:not([hidden]) { font-size: .98rem; gap: 9px; }
 .paper-links textarea { width: 100%; min-width: 0; color: var(--ink); padding: 10px; border: 1px solid var(--rule); }
-.impact:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin: -8px 0 30px; color: var(--secondary); font-size: .9rem; }
+.impact:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin: -12px 0 -6px; color: var(--secondary); font-size: .9rem; }
 .impact summary { cursor: pointer; color: var(--blue); font-weight: 550; }
 .impact details[open] .academic-icon { transform: rotate(180deg); }
 .impact details { min-width: 0; max-width: 100%; }
@@ -232,5 +243,6 @@ summary { cursor: pointer; }
 .impact li { display: grid; min-width: 42px; align-content: end; text-align: center; font-variant-numeric: tabular-nums; font-size: .8rem; }
 .impact i { display: block; background: var(--blue); width: 20px; margin: 4px auto; border-radius: 2px 2px 0 0; }
 @media print {
-  .atlas-open:not([hidden]), .atlas[open], .copy-bib:not([hidden]), .paper-links textarea { display: none; }
+  .atlas-open:not([hidden]), .atlas[open], .copy-bib:not([hidden]), .paper-links textarea,
+  .papers .citation-export, .papers .paper-ask, .figure-viewer[open] { display: none; }
 }

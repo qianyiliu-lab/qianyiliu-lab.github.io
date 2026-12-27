@@ -4,13 +4,18 @@
 {% assign figure = paper.figure %}
 {% assign src = figure.src | strip %}
 {% assign original = nil %}
+{% assign region = nil %}
+{% if paper.study_area and doi != empty and paper.status != 'Under Review' %}
+  {% assign region = site.data.study_maps[paper.study_area] %}
+{% endif %}
 {% if src != empty and paper.status != 'Under Review' %}
   {% assign asset = site.static_files | where: 'path', src | first %}
   {% if asset %}{% assign original = src | relative_url %}{% endif %}
 {% endif %}
-<article class="paper{% if original %} paper--illustrated{% endif %}"{% if doi != empty %} id="paper-{{ doi | slugify }}"{% endif %}>
+<article class="paper{% if original or region %} paper--illustrated{% endif %}"{% if doi != empty %} id="paper-{{ doi | slugify }}"{% endif %}>
   <div class="paper-record">
-    <p class="journal">{% if paper.status == 'Under Review' %}Submitted to {% endif %}{{ paper.venue | escape }} &middot; {{ paper.year | escape }}</p>
+    <p class="journal">{% if paper.status == 'Under Review' %}Submitted to {% endif %}{{ paper.venue | escape }} &middot; {{ paper.year | escape }}{% if paper.volume %} &middot; {{ paper.volume | escape }}{% if paper.issue %}({{ paper.issue | escape }}){% endif %}{% endif %}{% if paper.pages %}, {{ paper.pages | escape }}{% endif %}</p>
+    {% if paper.online %}<p class="online-date">Published online {{ paper.online | escape }}</p>{% endif %}
     <h4>{% if doi != empty %}<a href="https://doi.org/{{ doi | escape }}">{{ paper.title | escape }}</a>{% else %}{{ paper.title | escape }}{% endif %}</h4>
     <div class="authors">{{ paper.authors | markdownify }}</div>
     {% assign takeaway = paper.takeaway | strip %}
@@ -27,16 +32,8 @@
       {% if doi != empty and paper.status != 'Under Review' %}<button type="button" class="paper-ask" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %} Ask about this paper<span class="sr-only">: {{ paper.title | escape }}</span></button>{% endif %}
       {% if doi != empty and paper.cite_key and paper.status != 'Under Review' %}
         <button type="button" class="copy-bib" hidden title="Copy BibTeX">{% include academic-icon.html name="copy" %} BibTeX</button>
-        <template class="bib-entry">@article{ {{- paper.cite_key | escape -}},
-  author = { {{- paper.bib_authors | escape -}} },
-  title = { {{- paper.title | escape | replace: 'SARIMA', '&#123;SARIMA&#125;' -}} },
-  journal = { {{- paper.venue | escape | replace: '&amp;', '&#92;&amp;' -}} },
-  year = { {{- paper.year -}} },{% if paper.volume %}
-  volume = { {{- paper.volume -}} },{% endif %}{% if paper.issue %}
-  number = { {{- paper.issue -}} },{% endif %}
-  pages = { {{- paper.pages -}} },
-  doi = { {{- doi | escape -}} }
-}</template>
+        {% capture entry %}{% include bibtex.txt paper=paper %}{% endcapture %}
+        <template class="bib-entry">{{ entry | strip | escape }}</template>
         <span class="bib-status sr-only" role="status"></span>
       {% endif %}
       {% if scholar_id != empty %}<span data-scholar-id="{{ scholar_id | escape }}">Citations unavailable</span>{% endif %}
@@ -74,6 +71,20 @@
       </div>
     </figcaption>
     {% endif %}
+  </figure>
+  {% elsif region %}
+  <figure class="paper-figure paper-context">
+    <a class="region-link" data-atlas-area="{{ paper.study_area | escape }}" href="{{ region.src | relative_url }}">
+      <img src="{{ region.preview | default: region.src | relative_url }}" width="{{ region.width }}" height="{{ region.height }}" loading="lazy" decoding="async" fetchpriority="low" alt="{{ region.alt | escape }}">
+      <span class="paper-figure-bar">
+        <strong>{{ region.place | split: ',' | first | escape }}</strong>
+        <span class="paper-original-label">View study area {% include academic-icon.html name="map" %}</span>
+      </span>
+    </a>
+    <figcaption>
+      <p>Satellite view of the estuary for context, not a flood simulation.</p>
+      <div class="paper-attribution"><a href="{{ region.source | escape }}">{{ region.credit | escape }} &middot; {{ region.detail | escape }}</a><span>Contains modified Copernicus Sentinel data (2022).</span></div>
+    </figcaption>
   </figure>
   {% endif %}
 </article>

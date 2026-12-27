@@ -1,0 +1,1 @@
+{{- include.src | replace: '.webp', '-1120.webp' | relative_url }} 1120w, {{ include.src | replace: '.webp', '-1680.webp' | relative_url }} 1680w{% unless include.compact %}, {{ include.src | relative_url }} 2400w{% endunless -%}

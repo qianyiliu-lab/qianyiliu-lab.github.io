@@ -42,6 +42,10 @@ const url = process.argv[2] || 'http://127.0.0.1:4000/', output = process.argv[3
         const dest = await link.getAttribute('href'); await link.click();
         assert.equal(new URL(page.url()).hash,dest); await active('projects');
       }
+      if (await menu.isVisible()) await trigger.click();
+      await nav.locator('a[href="#presentations"]:visible').click();
+      await active('presentations');
+      assert.ok((await page.locator('#presentations h2').boundingBox()).y>=0);
       if (await menu.isVisible()) {
         await trigger.focus(); await page.keyboard.press('Enter');
         assert.ok(await menu.evaluate(el=>el.open));

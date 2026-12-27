@@ -9,7 +9,8 @@
         <button type="button" data-area="{{ item[0] }}" aria-pressed="false">{{ item[1].place | split: ',' | first }}</button>
       {% endfor %}
     </div>
-    <label>Layer
+    <div class="atlas-layers">
+      <button type="button" aria-pressed="false" aria-controls="atlas-split" data-compare hidden>{% include academic-icon.html name="layers" %} Compare</button>
       <select aria-label="Map layer">
         <option value="terrain">Shaded relief</option>
         <option value="slope" data-src="{{ site.data.slope.src | relative_url }}">Slope angle</option>
@@ -17,15 +18,20 @@
         <option value="optical" data-src="{{ scene.scene | relative_url }}" data-source="{{ scene.source }}" data-credit="{{ scene.credit | escape }}">Sentinel-2 · 2023</option>
         <option value="satellite">Sentinel-2B · 2022</option>
       </select>
-    </label>
+    </div>
   </div>
   <div class="atlas-stage">
     <div class="atlas-map" role="region" aria-label="Regional map" tabindex="0"></div>
+    <div id="atlas-split" class="atlas-split" hidden>
+      <input type="range" min="10" max="90" value="50" aria-label="Shaded relief share" aria-describedby="atlas-compare-key">
+      <span class="split-line" aria-hidden="true"><span>{% include academic-icon.html name="arrow-right" %}{% include academic-icon.html name="arrow-right" %}</span></span>
+    </div>
     <button type="button" class="atlas-icon" title="Reset map extent" aria-label="Reset map extent" data-reset>{% include academic-icon.html name="scan" %}</button>
     <span class="atlas-scale"></span>
     <span class="atlas-notice" role="status"></span>
   </div>
+  <div id="atlas-compare-key" hidden><span>Left: Shaded relief</span><span data-compared-layer></span></div>
   <div class="atlas-key" hidden>{% for bin in site.data.slope.classes %}<span><i style="background:{{ bin.color }}"></i>{{ bin.label }}</span>{% endfor %}</div>
-  <div class="atlas-reading"><span data-position></span><a data-attribution></a></div>
+  <div class="atlas-reading"><span data-position></span><div><a data-relief-source href="{{ site.data.study_maps.terrain.source | escape }}" hidden>USGS 3DEP</a> <a data-attribution></a></div></div>
   <footer><p>Regional context only, not a susceptibility prediction.</p><a data-study></a></footer>
 </dialog>

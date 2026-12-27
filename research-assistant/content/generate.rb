@@ -10,12 +10,12 @@ module ResearchKnowledge
   OUTPUT = File.join(ROOT, "research-assistant", "src", "knowledge.json")
   FIELDS = {
     "research" => %w[title description keywords],
-    "publications" => %w[status title authors venue year doi takeaway],
+    "publications" => %w[status title authors venue year volume issue pages online doi takeaway],
     "education" => %w[program school year],
     "talks" => %w[title meeting year month_day number],
     "projects" => %w[title status summary methods],
     "news" => %w[date text],
-    "teaching" => %w[course role institution semester]
+    "teaching" => %w[course title role institution semester]
   }.freeze
 
   def sources
@@ -53,7 +53,12 @@ module ResearchKnowledge
     listing = if status.casecmp?("under review")
                 "Under review at #{venue} (#{year})"
               else
-                "#{status}: #{venue} (#{year})"
+                journal = "#{status}: #{venue} (#{year})"
+                journal += ", #{prose(row['volume'])}" if row['volume']
+                journal += "(#{prose(row['issue'])})" if row['issue']
+                journal += ", #{prose(row['pages'])}" if row['pages']
+                journal += ". Online #{prose(row['online'])}" if row['online']
+                journal
               end
     takeaway = prose(row["takeaway"]) if row["takeaway"] && !status.casecmp?("under review")
     ["#{listing}. #{authors}. \"#{title}\"", ("https://doi.org/#{doi}" if doi), takeaway].compact.join(" ")
@@ -86,7 +91,7 @@ module ResearchKnowledge
       course, position, institution = %w[course role institution].map { |key| prose(row.fetch(key)) }
       semester = row["semester"]
       semester = nil if semester.to_s.empty? || semester.match?(/\b(?:TODO|TBD)\b/i)
-      "#{position}, #{course}, #{institution}#{", #{prose(semester)}" if semester}."
+      "#{course}: #{prose(row.fetch('title'))}. #{position}, #{institution}#{", #{prose(semester)}" if semester}."
     end
 
     education = data.fetch("education").map { |row| %w[program school year].map { |k| prose(row.fetch(k)) }.join(", ") }

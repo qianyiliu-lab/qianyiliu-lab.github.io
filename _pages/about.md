@@ -11,16 +11,22 @@ redirect_from:
 {% assign author = site.author %}
 {% assign terrain = site.data.study_maps.terrain %}
 {% assign satellite = site.data.study_maps.satellite %}
+{% assign region_sizes = '(max-width: 700px) 800px, (max-width: 1024px) 1000px, 100vw' %}
+{% assign compact_region = '(max-width: 1024px)' %}
 <header id="about-me" class="estuary" data-view="terrain">
   <picture>
-    <img src="{{ terrain.src | relative_url }}" width="{{ terrain.width }}" height="{{ terrain.height }}" fetchpriority="high" data-grid='{{ terrain | jsonify | escape }}' alt="{{ terrain.alt | escape }}">
+    <source media="{{ compact_region }}" srcset="{% include region-srcset.html src=terrain.src compact=true %}" sizes="{{ region_sizes }}" data-lens-src="{{ terrain.src | relative_url }}">
+    <img src="{{ terrain.src | relative_url }}" srcset="{% include region-srcset.html src=terrain.src %}" sizes="{{ region_sizes }}" width="{{ terrain.width }}" height="{{ terrain.height }}" fetchpriority="high" data-grid='{{ terrain | jsonify | escape }}' alt="{{ terrain.alt | escape }}">
   </picture>
-  <img class="satellite-image" width="{{ satellite.width }}" height="{{ satellite.height }}" data-src="{{ satellite.src | relative_url }}" data-grid='{{ satellite | jsonify | escape }}' alt="{{ satellite.alt | escape }}" hidden>
+  <picture class="satellite-cover">
+    <source media="{{ compact_region }}" data-srcset="{% include region-srcset.html src=satellite.src compact=true %}" sizes="{{ region_sizes }}">
+    <img class="satellite-image" width="{{ satellite.width }}" height="{{ satellite.height }}" data-src="{{ satellite.src | relative_url }}" data-srcset="{% include region-srcset.html src=satellite.src %}" sizes="{{ region_sizes }}" data-grid='{{ satellite | jsonify | escape }}' alt="{{ satellite.alt | escape }}" hidden>
+  </picture>
   <div class="measure cover-inner">
     <h1>{{ author.name }}</h1>
     <p class="role">{{ author.bio }}</p>
     <p class="institution">{{ author.employer }}</p>
-    <p class="fields">I use geospatial AI and remote sensing to map landslide and flood susceptibility.</p>
+    <p class="fields">I use geospatial AI and remote sensing to map where landslides and floods are most likely.</p>
     <div class="cover-actions">
       <a class="cover-papers" href="#publications">View papers {% include academic-icon.html name="arrow-right" %}</a>
       <button class="ask-launch" type="button" aria-haspopup="dialog" aria-controls="research-qa" hidden>{% include academic-icon.html name="message-circle" %}<span>Research Q&amp;A</span></button>
@@ -36,7 +42,10 @@ redirect_from:
         </div>
       {% endfor %}
     </div>
-    <button type="button" class="survey-toggle" aria-label="Survey lens" aria-pressed="false" hidden>{% include academic-icon.html name="scan-search" %}</button>
+    <div class="map-tools">
+      <button type="button" class="survey-toggle" aria-label="Survey lens" aria-pressed="false" hidden>{% include academic-icon.html name="scan-search" %}</button>
+      <button type="button" class="cover-map" aria-haspopup="dialog" aria-controls="research-atlas" aria-label="Explore map" title="Explore map" hidden>{% include academic-icon.html name="map" %}<span>Explore map</span></button>
+    </div>
     <div class="view-switch" role="group" aria-label="Research regions" hidden>
       {% for entry in site.data.study_maps %}
         {% assign map = entry[1] %}
@@ -56,9 +65,12 @@ redirect_from:
 <div class="measure introduction">
   <section id="biography" class="bio" aria-labelledby="profile-heading">
     <h2 id="profile-heading">About me</h2>
-    <img src="{{ author.avatar | relative_url }}" width="1279" height="1288" decoding="async" alt="Portrait of Qianyi Liu">
-    <p class="bio-lead">I study how machine learning can identify unstable slopes when landslide records are incomplete.</p>
-    <p class="bio-detail">In the <a href="#project-landslide-mapping">northeastern United States</a>, I investigate why the factors behind landslides vary from one place to another. In the Pearl River Delta, my colleagues and I used simulations of 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility</a>. In a related study, we examined how different processes combine to cause <a href="#paper-{{ '10.1016/j.envsoft.2026.107291' | slugify }}">compound flooding</a>.</p>
+    <img src="{{ author.avatar | relative_url }}" srcset="{{ '/images/qianyi-liu-profile-360.webp' | relative_url }} 360w, {{ author.avatar | relative_url }} 1279w" sizes="(max-width: 960px) 64px, (max-width: 1120px) 100px, 136px" width="1279" height="1288" decoding="async" alt="Portrait of Qianyi Liu">
+    <p class="bio-lead">I study how well a landslide model trained in one place works in another, especially where few landslides have been recorded.</p>
+    <div class="bio-detail">
+      <p>In the <a href="#project-landslide-mapping">northeastern United States</a>, I test models on areas left out of training and examine how slope and drainage influence their predictions.</p>
+      <p>In the Pearl River Delta, my colleagues and I simulated 78 tropical cyclones to <a href="#paper-{{ '10.1016/j.gsf.2026.102355' | slugify }}">map flood susceptibility</a>. We also studied how different processes combine to cause <a href="#paper-{{ '10.1016/j.envsoft.2026.107291' | slugify }}">compound flooding</a>.</p>
+    </div>
     <div class="bio-actions">
       {% include profile-links.html scholar="true" label="Email and academic profiles" %}
     </div>
@@ -72,7 +84,16 @@ redirect_from:
 
 <section class="band papers" id="publications"><div class="measure">
   <div class="section-heading"><h2>Publications</h2>
-    <a href="{{ author.googlescholar | escape }}">Google Scholar {% include academic-icon.html name="arrow-up-right" %}</a>
+    <div class="publication-tools">
+      <a href="{{ author.googlescholar | escape }}">Google Scholar {% include academic-icon.html name="arrow-up-right" %}</a>
+      <details class="citation-export">
+        <summary>Export citations {% include academic-icon.html name="chevron-down" %}</summary>
+        <div>
+          <a href="{{ '/assets/citations/qianyi-liu.bib' | relative_url }}" download>{% include academic-icon.html name="download" %} BibTeX <span>(.bib)</span></a>
+          <a href="{{ '/assets/citations/qianyi-liu.ris' | relative_url }}" download>{% include academic-icon.html name="download" %} RIS <span>(.ris)</span></a>
+        </div>
+      </details>
+    </div>
   </div>
   <div class="impact" hidden>
     <span id="total_cit" hidden></span><span id="scholar-h" hidden></span>
@@ -108,7 +129,7 @@ redirect_from:
   <div class="research-grid">{% for theme in site.data.research %}
     {% assign related_project = site.data.projects | where: 'id', theme.project_id | first %}
     <article{% if theme.anchor %} id="{{ theme.anchor | escape }}"{% endif %}>
-      {% if theme.scene %}<figure><img src="{{ theme.scene | relative_url }}" alt="{{ theme.alt | escape }}" loading="lazy" decoding="async"><figcaption><a href="{{ theme.source | escape }}">{{ theme.credit | escape }}</a></figcaption></figure>{% endif %}
+      {% if theme.scene %}<figure><img src="{{ theme.scene | relative_url }}"{% if theme.scene == terrain.src %} srcset="{% include region-srcset.html src=terrain.src %}" sizes="(max-width: 700px) 100vw, 380px"{% endif %} alt="{{ theme.alt | escape }}" loading="lazy" decoding="async"><figcaption><a href="{{ theme.source | escape }}">{{ theme.credit | escape }}</a></figcaption></figure>{% endif %}
       <h3>{{ theme.title }}</h3><p>{{ theme.description }}</p>
       {% if theme.project_id and related_project %}<a class="theme-project" href="#project-{{ related_project.id | escape }}">View project<span class="sr-only">: {{ related_project.title | escape }}</span> {% include academic-icon.html name="arrow-right" %}</a>{% endif %}
     </article>
@@ -120,7 +141,10 @@ redirect_from:
   {% for project in site.data.projects %}
   <article class="project"{% if project.id %} id="project-{{ project.id | escape }}"{% endif %}><p class="meta">{{ project.status }}</p><div><h3>{{ project.title }}</h3><p>{{ project.summary }}</p>
     <details><summary>Methods and outputs {% include academic-icon.html name="chevron-down" %}</summary><p><strong>Methods</strong> &middot; {{ project.methods }}</p><p><strong>Outputs</strong> &middot; {{ project.outputs }}</p></details>
-    {% for link in project.links %}<a class="project-resource" href="{{ link.url }}">{% if link.label == 'DOI' %}Read the paper{% else %}{{ link.label }}{% endif %} {% include academic-icon.html name="arrow-up-right" %}</a>{% endfor %}
+    <div class="project-resources">{% for link in project.links %}
+      {% assign start = link.url | slice: 0 %}
+      <a class="project-resource" href="{{ link.url | escape }}">{% if link.label == 'DOI' %}Read the paper{% else %}{{ link.label | escape }}{% endif %} {% if start == '#' %}{% include academic-icon.html name="arrow-right" %}{% else %}{% include academic-icon.html name="arrow-up-right" %}{% endif %}</a>
+    {% endfor %}</div>
   </div></article>{% endfor %}
 </div></section>
 
@@ -138,9 +162,17 @@ redirect_from:
 
 <div class="band"><div class="measure service">
   <section id="teaching"><h2>Teaching</h2>
-    <p>I help civil engineering students at Stony Brook interpret lab results, solve engineering problems, and communicate their findings in technical reports.</p>
-    {% for course in site.data.teaching %}<div class="course"><h3>{{ course.course }}</h3><p>{{ course.role }}, {{ course.institution }}{% if course.semester %}{% unless course.semester contains "TODO" %}, {{ course.semester }}{% endunless %}{% endif %}.</p>
-      {% if course.description %}{% unless course.description contains "TODO" %}<p>{{ course.description }}</p>{% endunless %}{% endif %}</div>{% endfor %}
+    <p>As a teaching assistant at Stony Brook University, I help civil engineering students interpret lab results, solve engineering problems and write technical reports.</p>
+    <ul class="courses">
+      {% for course in site.data.teaching %}
+        <li class="course">
+          <a href="{{ course.url | escape }}" title="Course syllabus: {{ course.title | escape }}">
+            <span>{{ course.course | escape }}</span> <span>{{ course.title | escape }}</span> {% include academic-icon.html name="arrow-up-right" %}
+          </a>
+          {% if course.semester %}{% unless course.semester contains "TODO" %}<p>{{ course.semester | escape }}</p>{% endunless %}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
   </section>
   <section id="cv"><h2>Curriculum vitae</h2>
     {% for degree in site.data.education %}<p class="degree"><strong>{{ degree.program | escape }}</strong><br>{{ degree.school | escape }} &middot; {{ degree.year | escape }}</p>{% endfor %}

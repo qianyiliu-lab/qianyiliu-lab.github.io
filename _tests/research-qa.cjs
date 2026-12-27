@@ -69,6 +69,11 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
         assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-envsoft-2026-107291');
         await input.fill('AGU 2026 posters');await input.press('Enter');
         assert.deepEqual(await result.locator('a').evaluateAll(links=>links.map(a=>a.hash)),['#agu26-nh43f-vr9085','#agu26-nh23f-vr9579']);
+        for (const query of ['CIV330','CIV 330','岩土工程']) {
+          await input.fill(query);await input.press('Enter');
+          assert.match(await result.innerText(),/CIV 330 Introduction to Geotechnical Engineering/);
+          assert.equal(await result.locator('a').first().getAttribute('href'),'#teaching');
+        }
         assert.equal(posts,0);
         await summary.click();
       }
@@ -129,6 +134,10 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
           await p.keyboard.press('Escape');assert.ok(await trigger.evaluate(el=>el===document.activeElement));
         } else {
           if(!online){
+            await input.fill('发表年份和 DOI？');await input.press('Enter');
+            const citation=panel.locator('.qa-turn:not(.qa-user)').last();
+            assert.equal(await citation.locator('a').first().getAttribute('href'),doi);
+            if (doi.endsWith('107291')) assert.match(await citation.innerText(),/2027.*209.*107291.*December 2026/);
             await input.fill('Who wrote this paper?'); await input.press('Enter');
             await panel.locator('.qa-turn').getByText((await item.locator('.authors').innerText()).trim(),{exact:true}).waitFor();
             assert.equal(posts,beforePaper);await panel.locator('.qa-paper summary').click();

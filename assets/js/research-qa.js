@@ -85,14 +85,16 @@
       const summary = Array.from(news.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
       add('awards-news','News and awards',summary,'news');
     }
-    for (const course of document.querySelectorAll('#teaching .course')) {
-      add('teaching',content(course,'h3'),content(course,'p'),'teaching assistant courses TA');
-    }
+    const courses = Array.from(document.querySelectorAll('#teaching .course'), course => content(course,'a'));
+    if (courses.length) add('teaching','Teaching',courses.join('\n'),'teaching assistant courses TA taught');
     const degrees = Array.from(document.querySelectorAll('#cv .degree'), el => el.innerText.replace(/\s*\n\s*/g, ', '));
     add('cv','Curriculum vitae',degrees.join('. '),'resume CV education degree');
     return catalogue = list;
   }
   const aliases = [
+    [/\bciv\s*(\d{3})\b/g,' civ $1 '],
+    [/岩土工程|岩土/g,' geotechnical '],[/水力学/g,' hydraulics '],[/流体力学/g,' fluid mechanics '],
+    [/助教|教学|课程/g,' teaching '],
     [/珠江三角洲|珠三角|珠江口|\bpearl river delta\b/g,' prd '],
     [/复合洪水|复合洪涝/g,' compound flood '],
     [/热带气旋|热带风暴|台风|\btyphoons?\b/g,' tropical cyclone '],
@@ -102,7 +104,7 @@
     [/会议|报告/g,' conference '],[/教育|学历|硕士|本科/g,' education '],[/澳门大学/g,' macau '],
     [/滑坡/g,' landslide '],[/洪水|洪涝/g,' flood '],[/火灾/g,' fire '],[/遥感/g,' remote sensing '],
     [/研究/g,' research '],[/论文/g,' paper '],[/项目/g,' project '],[/作者/g,' authors '],
-    [/联系|邮箱/g,' contact '],[/奖项|获奖|海报/g,' awards poster '],[/教学|助教/g,' teaching '],[/简历/g,' cv ']
+    [/联系|邮箱/g,' contact '],[/奖项|获奖/g,' awards '],[/海报/g,' poster '],[/简历/g,' cv ']
   ];
   const skip = new Set('a an and are about by can could describe did do does for from how i in is it liu me my of on or qianyi tell that the their there these this to uses was what where which who with would you your'.split(' '));
   // Match the region as one query term, retaining the individual words in the index.
@@ -123,14 +125,30 @@
       return {item,score};
     }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score);
     const authors = /\b(authors?|wrote|written|coauthors?)\b/.test(query);
+    const identifier = /\bdoi\b|原文|文献链接/i.test(text);
+    const dates = /\b(year|venue|volume|published|journal|publication date)\b|发表|刊登|出版|期刊|卷号/i.test(text);
+    function showRecord(item) {
+      const article = document.getElementById(item.anchor);
+      const citation = [content(article,'.journal'),content(article,'.online-date')].filter(Boolean).join('. ');
+      if (authors) para(content(article,'.authors'));
+      if (dates || identifier) para(citation);
+      if (!dates && !identifier && !authors) para(summary(item));
+      if (identifier) {
+        const doi = article.querySelector('h4 a');
+        const a = document.createElement('a');
+        a.href = doi.href; a.textContent = doi.href; el.append(a);
+      }
+      link(item);
+    }
     const record = paper && entries().find(item=>item.anchor===paper.id);
-    if (record && (authors || ranked.length || /\b(summary|summarize|results?|findings?|subject|year|venue|published)\b|摘要|总结|结论|发表/.test(query))) {
-      para(authors ? paper.authors : /\b(year|venue|published)\b|发表/.test(query) ? paper.venue : summary(record));
-      link(record);
+    if (record && (authors || identifier || dates || ranked.length || /\b(summary|summarize|results?|findings?|subject)\b|摘要|总结|结论/.test(query))) {
+      showRecord(record);
     } else if (ranked.length) {
       const translated = chinese && ranked.find(r=>r.item.zh && r.score>=ranked[0].score*.75);
-      for (const {item} of translated ? [translated] : ranked.slice(0,2)) {
-        para((authors && content(document.getElementById(item.anchor),'.authors')) || summary(item)); link(item);
+      const matches = ranked.filter(r=>r.score>=ranked[0].score*.45);
+      for (const {item} of translated ? [translated] : matches.slice(0,2)) {
+        if (item.anchor.startsWith('paper-')) showRecord(item);
+        else { para(summary(item)); link(item); }
       }
     } else {
       para(chinese ? '公开资料中没有找到匹配内容。可尝试“滑坡”“台风”或“教育经历”。' :
@@ -188,7 +206,7 @@
   find('.qa-copy').addEventListener('click', async () => {
     const record = paper;
     if (!record) return;
-    const citation = [record.authors, record.title, record.venue.replace(/\s*\u00b7\s*/, ', ')].map(s=>s.replace(/[.]$/, '')+'.').join(' ')+' '+record.doi;
+    const citation = [record.authors, record.title, record.venue.replace(/\s*\u00b7\s*/g, ', ')].map(s=>s.replace(/[.]$/, '')+'.').join(' ')+' '+record.doi;
     try {
       await navigator.clipboard.writeText(citation);
       if (dialog.open && paper === record) copyStatus.textContent = 'Citation copied.';

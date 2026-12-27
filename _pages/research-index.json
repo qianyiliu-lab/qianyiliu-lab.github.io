@@ -7,17 +7,17 @@ sitemap: false
 {{ r.title }}: {{ r.description }} Topics: {{ r.keywords | join: ', ' }}
 {% endfor %}{% endcapture %}
 {% capture papers %}{% for p in site.data.publications %}
-{{ p.status | default: 'Published' }}: {{ p.title }}. {{ p.authors | remove: '**' }}. {{ p.venue }} ({{ p.year }}).{% unless p.status == 'Under Review' %} {{ p.doi }} {{ p.takeaway }} {{ p.figure.caption }}{% endunless %}
+{{ p.status | default: 'Published' }}: {{ p.title }}. {{ p.authors | remove: '**' }}. {{ p.venue }} ({{ p.year }}){% if p.volume %}, {{ p.volume }}{% if p.issue %}({{ p.issue }}){% endif %}{% endif %}{% if p.pages %}, {{ p.pages }}{% endif %}.{% if p.online %} Online {{ p.online }}.{% endif %}{% unless p.status == 'Under Review' %} {{ p.doi }} {{ p.takeaway }} {{ p.figure.caption }}{% endunless %}
 {% endfor %}{% endcapture %}
 {% capture projects %}{% for p in site.data.projects %}
 {{ p.title }} ({{ p.status }}): {{ p.summary }} Methods: {{ p.methods }}{% for link in p.links %} {{ link.label }}: {{ link.url }}{% endfor %}
 {% endfor %}{% endcapture %}
 {% capture news %}{% for n in site.data.news %}{% unless n.date == 'TODO' %}
 {{ n.date }}: {{ n.text }}{% endunless %}{% endfor %}{% for t in site.data.talks %}
-{{ t.meeting }} ({{ t.year }}): {{ t.title }}
+{{ t.meeting }}{% if t.number %}, {{ t.number }}{% endif %} ({% if t.month_day %}{{ t.month_day }}, {% endif %}{{ t.year }}): {{ t.title }}{% if t.url %} {{ t.url }}{% endif %}
 {% endfor %}{% endcapture %}
 {% capture teaching %}{% for c in site.data.teaching %}
-{{ c.course }}: {{ c.role }}, {{ c.institution }}{% unless c.semester contains 'TODO' %} {{ c.semester }}{% endunless %}
+{{ c.course }}: {{ c.title }}. {{ c.role }}, {{ c.institution }}{% if c.semester %}{% unless c.semester contains 'TODO' %}, {{ c.semester }}{% endunless %}{% endif %}.
 {% endfor %}{% endcapture %}
 {% capture cv %}{{ site.author.name }}, {{ site.author.bio }}, {{ site.author.employer }}. CV: {{ site.author.cv | absolute_url }}
 {% for e in site.data.education %}{{ e.program }}, {{ e.school }}, {{ e.year }}

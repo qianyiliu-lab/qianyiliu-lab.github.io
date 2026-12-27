@@ -16,18 +16,61 @@
   [role=group] { display: flex; gap: 20px; }
   [data-area] { min-height: 40px; padding: 0; border-bottom: 2px solid transparent; }
   [aria-pressed=true] { color: var(--blue); border-color: currentColor; }
-  label { font-size: .85rem; color: var(--secondary); }
-  select { border: 1px solid #bfcdde; padding: 8px; margin-left: 8px; border-radius: 5px; }
+  .atlas-layers { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  [data-compare]:not([hidden]) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 6px 10px; border-radius: 5px;
+    &:hover { background: var(--wash); }
+    &[aria-pressed=true] { color: var(--blue); background: #e9f1ff; }
+  }
+  select { border: 1px solid #bfcdde; padding: 8px; min-width: 0; min-height: 40px; border-radius: 5px; }
   select:disabled { opacity: 1; color: var(--secondary); cursor: default; }
   .atlas-stage { position: relative; isolation: isolate; }
-  .atlas-map { width: 100%; height: clamp(230px, 56vh, 574px); height: clamp(230px, 56dvh, 574px); background: #edf2f7; z-index: 0; }
+  .atlas-map { width: 100%; height: clamp(230px, 56vh, 574px); height: clamp(230px, 56dvh, 574px); background: #edf2f7; }
   .atlas-map:focus-visible { outline: 2px solid var(--blue); }
+  .atlas-split {
+    // Above the image panes but below Leaflet's zoom controls.
+    position: absolute; inset: 0; z-index: 800; pointer-events: none;
+    input {
+      appearance: none; position: absolute; top: calc(50% - 22px);
+      left: calc(10% - 22px); width: calc(80% + 44px); height: 44px;
+      padding: 0; margin: 0; border: 0; background: transparent; outline: none;
+      touch-action: none; pointer-events: none;
+    }
+    @mixin grabber {
+      appearance: none; width: 44px; height: 44px; background: transparent; border: 0;
+      cursor: ew-resize; pointer-events: auto;
+    }
+    input::-webkit-slider-thumb { @include grabber; }
+    input::-moz-range-thumb { @include grabber; }
+    .split-line {
+      position: absolute; inset-block: 0; left: var(--divider,50%); width: 2px; margin-left: -1px;
+      background: white; box-shadow: 0 0 0 1px rgba(10,35,59,.4);
+      span {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+        display: flex; align-items: center; justify-content: center; width: 42px; height: 42px;
+        background: white; color: var(--ink); box-shadow: 0 1px 6px rgba(0,24,41,.28); border-radius: 50%;
+      }
+      svg:first-child { transform: rotate(180deg); }
+    }
+    input:focus-visible + .split-line span { outline: 3px solid #ffbd49; outline-offset: 2px; }
+  }
+  #atlas-compare-key:not([hidden]) {
+    display: flex; justify-content: space-between; gap: 12px; margin-top: 8px;
+    font: 580 .82rem/1.45 var(--sans);
+    span:last-child { text-align: right; }
+  }
+  [data-relief-source] { margin-right: 10px; }
+  @media (forced-colors: active) {
+    .split-line, .split-line span { border: 1px solid CanvasText; }
+    [data-compare][aria-pressed=true] { outline: 2px solid Highlight; }
+  }
   .leaflet-control-zoom { border: 0; border-radius: 5px; overflow: hidden; }
   .leaflet-control-zoom a { width: 40px; height: 40px; line-height: 40px; color: var(--ink); }
   .leaflet-control-zoom a.leaflet-disabled { color: #8a98ac; }
-  [data-reset] { position: absolute; top: 100px; left: 10px; }
+  [data-reset] { position: absolute; top: 100px; left: 10px; z-index: 900; }
   .atlas-scale, .atlas-notice:not(:empty) {
-    position: absolute; right: 12px; bottom: 12px; font-size: 12px; text-align: center;
+    position: absolute; right: 12px; bottom: 12px; z-index: 900; font-size: 12px; text-align: center;
     background: rgba(255,255,255,.95); pointer-events: none;
   }
   .atlas-scale { border: solid var(--ink); border-width: 0 2px 2px; white-space: nowrap; }
@@ -41,10 +84,35 @@
     padding: 10px 14px 16px; max-width: 96%;
     h2 { font-size: 21px; }
     .atlas-controls { margin-top: 4px; }
-    [role=group], label { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 4px; }
+    [role=group], .atlas-layers { width: 100%; justify-content: space-between; gap: 4px; }
+    [data-compare]:not([hidden]) { padding: 4px; }
+    .atlas-layers:has([data-compare][hidden]) select { width: 100%; }
     [data-area] { font-size: 13px; }
     select { font-size: 16px; }
     .atlas-map { height: 42vh; height: 42dvh; }
     .atlas-reading { gap: 4px; }
+  }
+  @media (max-width: 370px) {
+    [data-compare] .academic-icon { display: none; }
+  }
+  @media (max-width: 640px) and (max-height: 720px) {
+    .atlas-map { height: clamp(172px,calc(95dvh - 385px),42dvh); }
+    .atlas-reading { margin-block: 6px; }
+    .atlas-key:not([hidden]) { gap: 4px 9px; }
+    footer { padding-top: 6px; gap: 4px; }
+  }
+  @media (max-height: 520px) {
+    padding-top: 6px;
+    .atlas-controls { margin-block: 2px 6px; }
+    .atlas-map { height: max(172px, 58dvh); }
+  }
+  @media (max-width: 640px) and (max-height: 820px), (max-height: 580px) {
+    // Keep the slider clear of zoom and reset even at its leftmost position.
+    .leaflet-control-zoom {
+      display: flex;
+      a { border: 0; border-radius: 0; }
+      a + a { border-left: 1px solid var(--rule); }
+    }
+    [data-reset] { top: 10px; left: 100px; }
   }
 }

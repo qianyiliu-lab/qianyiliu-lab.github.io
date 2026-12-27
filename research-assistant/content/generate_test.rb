@@ -44,11 +44,26 @@ class ResearchKnowledgeTest < Minitest::Test
     assert_raises(ArgumentError) { result }
   end
 
+  def test_volume_year_is_distinct_from_online_publication
+    row = @data.fetch("publications").first.merge(
+      "year" => 2027, "volume" => "209", "issue" => nil, "pages" => "107291",
+      "online" => "December 2026"
+    )
+    assert_includes ResearchKnowledge.publication(row), "(2027), 209, 107291. Online December 2026."
+    refute_includes ResearchKnowledge.publication(row.merge("status" => "Under Review")), "Online"
+  end
+
   def test_published_takeaway_and_public_education_are_searchable
     topics = JSON.parse(result)
     assert_includes topics["publications"], @data["publications"].first.fetch("takeaway")
     assert_includes topics["cv"], @data["education"].last.fetch("school")
     assert_includes topics["awards-news"], @data["talks"].first.fetch("meeting")
+    @data["talks"].each do |talk|
+      assert_includes topics["awards-news"], talk["number"] if talk["number"]
+    end
+    @data["teaching"].each do |course|
+      assert_includes topics["teaching"], course.fetch("title")
+    end
     @data["publications"].last["takeaway"] = "Do not export unpublished results"
     refute_includes result, "Do not export unpublished results"
   end

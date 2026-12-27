@@ -69,6 +69,14 @@ async function checkScale(stage, actual, x = .5, y = .5, fittedBox) {
         const box = await figure.boundingBox();
         if (width < 760) assert.ok(box.y >= text.y + text.height - 1, 'mobile figure follows citation');
         else assert.ok(box.x >= text.x + text.width - 1, 'desktop figure beside citation');
+        if (await figure.locator('.region-link').count()) {
+          const region = figure.locator('.region-link');
+          assert.match(await region.getAttribute('href'),/\/images\/pearl-delta-2022\.webp$/);
+          assert.match(await figure.locator('figcaption').innerText(),/not a flood simulation/);
+          await region.locator('img').evaluate(img=>img.decode());
+          assert.equal(await figure.locator('.paper-original').count(),0,'context is not a figure from the paper');
+          continue;
+        }
         const link = figure.locator('a.paper-original');
         const img = link.locator('img');
         await img.scrollIntoViewIfNeeded();

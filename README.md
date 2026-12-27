@@ -31,7 +31,9 @@ The homepage connects each regional basemap to a project or paper. Neither image
 
 Maintain the map bounds, display pixel sizes, credits, and link targets in `_data/study_maps.json`. Both grids are geographic WGS 84, north up. Distances are approximate at the map centre, accounting for responsive cropping. The maps show different regions, so the site fades between whole scenes instead of overlaying two datasets. Scroll and automatic transitions stop on manual selection or reduced motion. Without JavaScript the first map and both research sections remain available. No map API calls are made by visitors.
 
-Rebuild the maps from the project root with Node 22+, Sharp and GDAL with WebP support. The renderer accepts an optional local Float32 GeoTIFF from the specified USGS export grid. These tools are **not** required for Jekyll.
+In **Explore map**, **Compare** overlays the Hudson Highlands relief with either the derived slope or a Sentinel-2 scene on the same geographic bounds. Never add a comparison layer without checking its extent and orientation. The Pearl River Delta view is separate. The reader can return to the article or project that opened the view.
+
+Rebuild the maps from the project root with Node 22+, Sharp and GDAL with WebP support. The renderer accepts an optional local Float32 GeoTIFF from the specified USGS export grid. After changing a basemap or portrait, run `node _tools/responsive-images.cjs` to regenerate delivery copies. These tools are **not** required for Jekyll.
 
 ```bash
 node _tools/render-hudson.cjs
@@ -47,6 +49,12 @@ Inter is served locally under the [SIL Open Font License](assets/fonts/Inter-OFL
 
 In `_data/publications.yml`, a published record can have a short `takeaway` and a `figure` with a local `src`, optional lighter `preview`, native width/height, label, alt text, caption, publisher source, author credit and license link. Keep original files in `images/publications/`. Never use a placeholder or post an under-review figure. The flood study shows its stacking workflow unchanged ([publisher figure](https://ars.els-cdn.com/content/image/1-s2.0-S167498712600109X-gr9_lrg.jpg), CC BY-NC-ND 4.0); the fire-frequency paper shows [PLOS Fig. 8](https://journals.plos.org/plosone/article/figure?id=10.1371%2Fjournal.pone.0255857.g008) unchanged under CC BY 4.0. These figures retain their paper-specific licenses.
 
+## Publication Metadata
+
+Use the journal's volume year for `year` and add `online` when the online publication date differs. Keep the article number in `pages`, provide a unique `cite_key`, and list `bib_authors` as `Family, Given and Family, Given` in the verified order. A record with `study_area: satellite` links the regional Pearl River Delta basemap when there is no publisher figure. It is not a model result.
+
+Jekyll uses those records to generate individual citations, the [BibTeX](https://qianyiliu-lab.github.io/assets/citations/qianyi-liu.bib) and [RIS](https://qianyiliu-lab.github.io/assets/citations/qianyi-liu.ris) downloads, and the profile's published-article metadata. Manuscripts marked `Under Review` stay out of those exports. Update the downloadable CV separately from `Qianyi_Liu_Resume_Updated.tex`. After public content changes, run `ruby research-assistant/content/generate.rb --write` and `ruby research-assistant/content/generate_test.rb`. This does not deploy the Worker.
+
 ## Local Preview
 
 **Research Q&A** and **Paper Q&A** accept typed questions in local preview and on the published site. Homepage search matches questions to public records in the browser; it does not use a model or transmit queries. Suggestions are also local. Localhost does not call the Worker. On the public site, GPT answers require a positive Worker status and a funded grant. A question already being typed in homepage search stays local unless the visitor chooses GPT. If a GPT request fails, the panel returns to homepage search without retrying the paid request. Only the public HTTPS Worker origin belongs in `research_assistant_origin` in `_config.yml`; never put credentials or billing information in this repository.
@@ -55,7 +63,7 @@ Published entries with a DOI also have an **Ask about this paper** button. Openi
 
 The sticky header downloads the CV directly; the cover links to the publication list and Q&A. The survey lens lives with the landscape controls. Each research theme can link to a project by matching its `project_id` to an `id` in `_data/projects.yml`.
 
-With Playwright and Edge installed, run `node _tests/section-nav.cjs`, `node _tests/profile.cjs`, `node _tests/research-qa.cjs`, `node _tests/landscape.cjs` and `node _tests/publication-figures.cjs` against the local preview (port 4000 by default). They cover header navigation and downloads, the biography, mocked Q&A, landscape playback, figure selection and zoom, and no-script fallbacks.
+With Playwright and Edge installed, run `node _tests/section-nav.cjs`, `node _tests/profile.cjs`, `node _tests/research-qa.cjs`, `node _tests/landscape.cjs`, `node _tests/atlas.cjs`, `node _tests/publication-figures.cjs` and `node _tests/references.cjs` against the local preview (port 4000 by default). Each takes an optional preview URL as its first argument. They cover navigation, profile layout, mocked Q&A, map controls, figures, actual CV and reference downloads, article metadata and no-script fallbacks.
 
 Install Ruby and Bundler, then run:
 
@@ -89,8 +97,6 @@ A separate, optional local backup runs `python google_scholar_crawler/weekly_bac
 
 ## Remaining Content TODOs
 
-- Confirm full coauthor order and metadata for the Geoscience Frontiers publication.
-- Add PDF, code, data, and BibTeX links when available.
-- Add representative research/project figures in `images/projects/`.
-- Add course names, semesters, and concise teaching details.
-- Add education dates, advisor/lab details, and additional awards or conference milestones.
+- Add direct paper PDFs, code, data and poster links only when public versions are available.
+- Add author-approved research figures and prediction layers with their credits and reuse terms.
+- Add individual TA assignment dates after confirmation.

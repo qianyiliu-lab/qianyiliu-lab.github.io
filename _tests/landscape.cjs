@@ -9,10 +9,14 @@ const output = process.argv[3];
 async function checkMap(p, region) {
   const ny = region==='terrain';
   await p.locator('.estuary[data-view="'+region+'"]').waitFor();
-  const img = p.locator(ny ? '.estuary picture img' : '.satellite-image');
+  const img = p.locator(ny ? '.estuary picture:not(.satellite-cover) img' : '.satellite-image');
   await img.evaluate(el=>el.decode());
-  const geometry = await img.evaluate(el=>[el.naturalWidth,el.naturalHeight]);
-  assert.deepEqual(geometry,[2400,1350]);
+  const geometry = await img.evaluate(async el=>{
+    const source=new Image();source.src=el.currentSrc;await source.decode();
+    return [source.naturalWidth,source.naturalHeight];
+  });
+  assert.ok([1120,1680,2400].includes(geometry[0]));
+  assert.equal(geometry[0]*9,geometry[1]*16,'all responsive images retain the full geographic extent');
   const active = p.locator('button[data-view][aria-pressed=true]');
   assert.equal(await active.innerText(),ny ? 'Landslides' : 'Floods');
   const caption = p.locator('[data-credit]:visible');
@@ -43,11 +47,12 @@ async function checkMap(p, region) {
   const browser=await chromium.launch({channel:process.env.QA_BROWSER||'msedge'});
   try {
     for (const [width,height] of [[1440,900],[390,844],[320,640],[740,360]]) {
-      const p=await browser.newPage({viewport:{width,height},hasTouch:width<800});
+      const p=await browser.newPage({viewport:{width,height},hasTouch:width<800,
+        deviceScaleFactor:width===390 ? 3 : width===1440 ? 2 : 1});
       p.setDefaultTimeout(5200);
       const errors=[]; let loads=0;
       p.on('pageerror',e=>errors.push(e.message));
-      p.on('request',r=>{if(r.url().includes('pearl-delta-2022.webp')) loads++});
+      p.on('request',r=>{if(r.url().includes('pearl-delta-2022')) loads++});
       await p.goto(base);
       await p.evaluate(()=>document.fonts.ready);
       assert.doesNotMatch(await p.locator('body').innerText(),/Barry Arm|Gauge 1/);
@@ -57,9 +62,15 @@ async function checkMap(p, region) {
       assert.equal(loads,0,'secondary map stays lazy');
       if(output) await p.screenshot({path:join(output,width+'-terrain.jpg'),quality:86});
       await satellite.click(); await checkMap(p,'satellite');
+      if (width===390 || width===1440) {
+        const urls=await p.locator('.estuary picture img').evaluateAll(images=>images.map(img=>img.currentSrc));
+        const suffix=width===390 ? '-1680.webp' : '.webp';
+        assert.ok(urls[0].endsWith('hudson-relief'+suffix));
+        assert.ok(urls[1].endsWith('pearl-delta-2022'+suffix));
+      }
       await p.waitForFunction(()=>getComputedStyle(document.querySelector('.satellite-image')).opacity==='1');
       assert.match(await play.getAttribute('aria-label'),/Play region/);
-      if(output) await p.screenshot({path:join(output,width+'-satellite.jpg'),quality:86});
+      if(output) await p.screenshot({path:join(output,width+'-satellite.jpg'),quality:86,scale:'css'});
       if(width>=800) {
         const area=await p.locator('.estuary').boundingBox();
         await p.mouse.move(area.width*.84,area.y+area.height*.3);
@@ -84,7 +95,7 @@ async function checkMap(p, region) {
       console.log('PASS study links, direction, calibrated scale, lens, resize',width);
     }
     const p=await browser.newPage();
-    await p.route('**/pearl-delta-2022.webp',r=>r.abort());
+    await p.route('**/pearl-delta-2022*.webp',r=>r.abort());
     await p.goto(base);await p.locator('button[data-view=satellite]').click();
     await p.locator('[data-view-status]').filter({hasText:/imagery unavailable/}).waitFor({state:'attached'});
     await checkMap(p,'terrain');await p.close();

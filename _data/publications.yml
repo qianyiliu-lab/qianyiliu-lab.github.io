@@ -31,15 +31,18 @@
   data:
   bibtex:
   notes:
-    - "TODO: Add links to PDF, code, data, and BibTeX when available."
+    - "TODO: Add public PDF, code and data links when available."
 
 - selected: true
   title: "An Event-Ensemble Workflow Linking Physics-Based Compound-Flood Simulation, Process Decomposition, and Frequency Analysis in the Pearl River Delta"
   authors: "Haoxuan Du, Liang Gao, Kai Fei, **Qianyi Liu**, and Limin Zhang"
   venue: "Environmental Modelling & Software"
-  year: 2026
+  year: 2027
+  volume: "209"
+  online: "December 2026"
   doi: "10.1016/j.envsoft.2026.107291"
-  cite_key: Du2026CompoundFlood
+  study_area: "satellite"
+  cite_key: Du2027CompoundFlood
   bib_authors: "Du, Haoxuan and Gao, Liang and Fei, Kai and Liu, Qianyi and Zhang, Limin"
   pages: "107291"
   takeaway: "We simulated a range of flood events in the Pearl River Delta to examine how different processes contribute to compound flooding and how often it occurs."

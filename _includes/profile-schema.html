@@ -1,0 +1,54 @@
+{% assign researcher = site.author %}
+{% assign home = '/' | absolute_url %}
+{% assign person = home | append: '#person' %}
+{% assign works = site.data.publications | where_exp: 'p', 'p.status != "Under Review"' | where_exp: 'p', 'p.doi' | where_exp: 'p', 'p.bib_authors' %}
+{% capture schema %}
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": {{ home | jsonify }},
+  "name": {{ seo_title | jsonify }},
+  "mainEntity": {
+    "@type": "Person",
+    "@id": {{ person | jsonify }},
+    "name": {{ researcher.name | jsonify }},
+    "jobTitle": {{ researcher.bio | jsonify }},
+    "affiliation": {"@type": "CollegeOrUniversity", "name": {{ researcher.employer | jsonify }}},
+    "url": {{ home | jsonify }},
+    "image": {{ researcher.avatar | absolute_url | jsonify }},
+    "sameAs": [
+      {{ researcher.orcid | jsonify }},
+      {{ 'https://scholar.google.com/citations?user=' | append: site.google_scholar_id | jsonify }},
+      {{ 'https://www.linkedin.com/in/' | append: researcher.linkedin | jsonify }}
+    ],
+    "knowsAbout": {{ site.data.research | map: 'title' | jsonify }}
+  },
+  "hasPart": [
+    {% for work in works %}
+    {% assign names = work.bib_authors | split: ' and ' %}
+    {
+      "@type": "ScholarlyArticle",
+      "@id": {{ work.doi | prepend: 'https://doi.org/' | jsonify }},
+      "name": {{ work.title | jsonify }},
+      "url": {{ work.doi | prepend: 'https://doi.org/' | jsonify }},
+      "author": [
+        {% for name in names %}
+          {% assign author_name = name | split: ', ' | reverse | join: ' ' %}
+          {"@type": "Person", {% if author_name == researcher.name %}"@id": {{ person | jsonify }}, {% endif %}"name": {{ author_name | jsonify }}}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ],
+      "isPartOf": {
+        {% if work.volume %}
+          "@type": "PublicationVolume", "volumeNumber": {{ work.volume | jsonify }},
+          "datePublished": {{ work.year | append: '' | jsonify }},
+          "isPartOf": {"@type": "Periodical", "name": {{ work.venue | jsonify }}}
+        {% else %}
+          "@type": "Periodical", "name": {{ work.venue | jsonify }}
+        {% endif %}
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+{% endcapture %}
+<script type="application/ld+json">{{ schema | strip | replace: '<', '\u003c' }}</script>

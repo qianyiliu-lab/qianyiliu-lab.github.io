@@ -1,0 +1,11 @@
+{%- assign protected_title = include.paper.title | replace: 'SARIMA', '{SARIMA}' | replace: 'Pearl River Delta', '{Pearl River Delta}' -%}
+@article{ {{- include.paper.cite_key -}} ,
+  author = { {{- include.paper.bib_authors | replace: '&', '\\&' -}} },
+  title = { {{- protected_title | replace: '&', '\\&' -}} },
+  journal = { {{- include.paper.venue | replace: '&', '\\&' -}} },
+  year = { {{- include.paper.year -}} },{% if include.paper.volume %}
+  volume = { {{- include.paper.volume -}} },{% endif %}{% if include.paper.issue %}
+  number = { {{- include.paper.issue -}} },{% endif %}{% if include.paper.pages %}
+  pages = { {{- include.paper.pages -}} },{% endif %}
+  doi = { {{- include.paper.doi -}} }
+}

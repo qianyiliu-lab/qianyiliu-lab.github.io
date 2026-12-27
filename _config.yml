@@ -63,6 +63,7 @@ include:
   - _pages
   - files
 exclude:
+  - run_server.sh
   - research-assistant
   - docs
   - google_scholar_crawler

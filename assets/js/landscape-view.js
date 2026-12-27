@@ -2,6 +2,7 @@
   const hero = document.querySelector('.estuary'), controls = hero?.querySelector('.view-switch');
   if (!controls) return;
   const terrain = hero.querySelector('picture img'), satellite = hero.querySelector('.satellite-image');
+  const compact = hero.querySelector('.satellite-cover source');
   const grids = {terrain: JSON.parse(terrain.dataset.grid), satellite: JSON.parse(satellite.dataset.grid)};
   const buttons = controls.querySelectorAll('[data-view]'), credits = hero.querySelectorAll('[data-credit]');
   const play = controls.querySelector('.view-play'), status = hero.querySelector('[data-view-status]');
@@ -63,13 +64,17 @@
     if (view==='satellite' && satellite.hidden) {
       if (loading) return;
       loading = true; schedule();
+      compact.srcset = compact.dataset.srcset;
+      satellite.srcset = satellite.dataset.srcset;
       satellite.src = satellite.dataset.src;
       try {
         await satellite.decode();
         satellite.hidden = false;
         satellite.getBoundingClientRect(); // Establish opacity before the first fade.
       } catch {
+        compact.removeAttribute('srcset');
         satellite.removeAttribute('src');
+        satellite.removeAttribute('srcset');
         if (wanted==='satellite') {
           playing = false; wanted = 'terrain';
           status.textContent = 'Pearl River imagery unavailable. The New York terrain is still visible.';

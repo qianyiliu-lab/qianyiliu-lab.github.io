@@ -3,6 +3,24 @@
   .measure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .section-heading { display: flex; align-items: baseline; margin-bottom: 0; gap: .4rem 1.5rem; }
   .section-heading a { margin-top: 0; }
+  .publication-tools { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 20px; }
+  .publication-tools > a { min-height: 44px; }
+  .citation-export {
+    max-width: 100%;
+    > div {
+      position: absolute; top: 100%; right: 0; z-index: 2; background: white;
+      box-shadow: 0 6px 20px rgba(10,38,69,.1); border: 1px solid var(--rule);
+      padding: 5px; border-radius: 6px; width: 10.5rem; max-width: 100%;
+      a { display: flex; flex-wrap: wrap; padding: 8px; min-height: 44px; gap: 6px; color: var(--ink); overflow-wrap: anywhere; }
+      a:hover { color: var(--blue); background: var(--wash); text-decoration: none; }
+      span { color: var(--secondary); font-weight: 400; margin-left: auto; }
+    }
+  }
+  .online-date { color: var(--secondary); font-size: .8125rem; margin-top: 3px; }
+  @media (max-width: 370px) {
+    .publication-tools { gap: 0 12px; }
+    .publication-tools > a, .citation-export summary { font-size: .85rem; }
+  }
 
   .paper {
     margin: 0;
@@ -36,7 +54,8 @@
     font: .875rem/1.5 var(--sans);
     color: var(--secondary);
   }
-  .paper-original {
+  .paper-context img { display: block; width: 100%; height: auto; border-radius: 6px 6px 0 0; }
+  .paper-original, .region-link {
     --frame: #cbd5dc;
     display: block;
     background: var(--paper);

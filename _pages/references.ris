@@ -1,0 +1,18 @@
+---
+layout: null
+permalink: /assets/citations/qianyi-liu.ris
+sitemap: false
+---
+{% for paper in site.data.publications %}{% if paper.status != 'Under Review' and paper.doi and paper.bib_authors %}{% assign names = paper.bib_authors | split: ' and ' %}TY  - JOUR
+{% for name in names %}AU  - {{ name }}
+{% endfor %}TI  - {{ paper.title }}
+JO  - {{ paper.venue }}
+PY  - {{ paper.year }}
+{% if paper.volume %}VL  - {{ paper.volume }}
+{% endif %}{% if paper.issue %}IS  - {{ paper.issue }}
+{% endif %}{% if paper.pages %}SP  - {{ paper.pages }}
+{% endif %}DO  - {{ paper.doi }}
+UR  - https://doi.org/{{ paper.doi }}
+ER  -
+
+{% endif %}{% endfor %}

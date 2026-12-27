@@ -1,4 +1,19 @@
 (() => {
+  const menu = document.querySelector('.citation-export');
+  if (menu) {
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
+    menu.addEventListener('focusout', event => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+  }
   for (const button of document.querySelectorAll('.copy-bib')) {
     const row = button.parentElement;
     const entry = row.querySelector('.bib-entry').content.textContent.trim();
