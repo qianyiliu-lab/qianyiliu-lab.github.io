@@ -21,6 +21,13 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
       });
       const errors = [];
       let posts=0, checks=0, fail=false, lastPost, gate;
+      const last='2026-12-15T12:00:00Z', id='UmPI1h0AAAAJ:9yKSN-GCB0IC';
+      await p.route('**/gs_data.json',r=>width===1024 ? r.abort() : r.fulfill({
+        headers:{'access-control-allow-origin':'*'},
+        json:{schema_version:2,source:'google_scholar',scholar_id:'UmPI1h0AAAAJ',
+          checked_at:'2026-12-16T12:00:00Z',updated:last,citedby:37,hindex:2,hindex_updated:last,
+          publications:{[id]:{author_pub_id:id,num_citations:0,updated:last}}}
+      }));
       p.on('pageerror', e=>errors.push(e.message));
       await p.route('https://api.openai.com/**',r=>{errors.push('Direct model request');return r.abort()});
       await p.route('https://*.workers.dev/**',async r=>{
@@ -74,6 +81,26 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
           assert.match(await result.innerText(),/CIV 330 Introduction to Geotechnical Engineering/);
           assert.equal(await result.locator('a').first().getAttribute('href'),'#teaching');
         }
+        for(const query of ['总引用次数和 h 指数？','What are the total citations and h-index?','Total citation count']) {
+          await input.fill(query);await input.press('Enter');
+          const text=await result.innerText();
+          if(width===1024) {
+            assert.match(text,/无法核实|No verified/);
+            assert.doesNotMatch(text,/citations: 0/);
+          } else {
+            assert.match(text,/Google Scholar citations: 37 \(cached, 2026-12-15\)/);
+            assert.match(text,/h-index: 2/);
+          }
+          assert.equal(await result.locator('a').first().getAttribute('href'),'#publications');
+        }
+        await input.fill('EMS 这篇论文被引多少次？');await input.press('Enter');
+        assert.match(await result.innerText(),/暂无可核实的单篇引用数/);
+        assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-envsoft-2026-107291');
+        await input.fill('PLOS ONE 总引用次数？');await input.press('Enter');
+        assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1371-journal-pone-0255857');
+        await input.fill('How many citations does this paper have?');await input.press('Enter');
+        assert.match(await result.innerText(),/Which paper/);
+        assert.equal(await result.locator('a').count(),await p.locator('.paper-ask').count());
         assert.equal(posts,0);
         await summary.click();
       }
@@ -136,8 +163,14 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
           if(!online){
             await input.fill('发表年份和 DOI？');await input.press('Enter');
             const citation=panel.locator('.qa-turn:not(.qa-user)').last();
+            assert.equal(await citation.locator('a').count(),1,'the selected title is not repeated after the DOI');
             assert.equal(await citation.locator('a').first().getAttribute('href'),doi);
             if (doi.endsWith('107291')) assert.match(await citation.innerText(),/2027.*209.*107291.*December 2026/);
+            await input.fill('How many times was this paper cited?');await input.press('Enter');
+            const count=await citation.innerText();
+            if(width===320 && i===0) assert.match(count,/Google Scholar: 0 \(cached, 2026-12-15\)/);
+            else assert.match(count,/No verified citation count/);
+            assert.doesNotMatch(count,/citations: 37/,'paper counts are never replaced by profile totals');
             await input.fill('Who wrote this paper?'); await input.press('Enter');
             await panel.locator('.qa-turn').getByText((await item.locator('.authors').innerText()).trim(),{exact:true}).waitFor();
             assert.equal(posts,beforePaper);await panel.locator('.qa-paper summary').click();

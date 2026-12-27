@@ -92,6 +92,7 @@
     return catalogue = list;
   }
   const aliases = [
+    [/\bems\b/g,' envsoft '],
     [/\bciv\s*(\d{3})\b/g,' civ $1 '],
     [/岩土工程|岩土/g,' geotechnical '],[/水力学/g,' hydraulics '],[/流体力学/g,' fluid mechanics '],
     [/助教|教学|课程/g,' teaching '],
@@ -112,11 +113,20 @@
     .map(w=>w.length>4 && w.endsWith('s') ? w.slice(0,-1) : w);
   function localAnswer(el,text) {
     const para = str => { const p=document.createElement('p'); p.textContent=str; el.append(p); };
-    const link = item => { const a=document.createElement('a'); a.href='#'+item.anchor; a.textContent=item.title; el.append(a); };
+    const link = item => {
+      const a=document.createElement('a');
+      a.href='#'+item.anchor;
+      a.textContent=paper && item.anchor===paper.id ? (chinese ? '返回论文' : 'Back to paper') : item.title;
+      el.append(a);
+    };
     const query = aliases.reduce((s,[pattern,word])=>s.replace(pattern,word),text.toLowerCase());
     const chinese = /[\u3400-\u9fff]/.test(text);
     const summary = item => chinese && item.zh || item.summary;
-    const terms = [...new Set(words(query))];
+    const hIndex = /\bh[- ]?index\b|h\s*指数/i.test(text);
+    const count = /\b(citations|citation count|cited)\b|被引|引用(?:数|次数|量|了|多少|频次)/i.test(text);
+    // Generic metric terms like "count" and "total" are also in the fire paper's abstract.
+    const terms = [...new Set(words(query))].filter(k=>!count ||
+      !['total','count','citation','cited','time','times','paper','article','study','publication'].includes(k));
     const specific = terms.filter(k=>!['research','study','work','paper','project'].includes(k));
     const keys = specific.length ? specific : terms;
     const ranked = entries().filter(item=>!paper || item.anchor===paper.id).map(item=>{
@@ -127,6 +137,33 @@
     const authors = /\b(authors?|wrote|written|coauthors?)\b/.test(query);
     const identifier = /\bdoi\b|原文|文献链接/i.test(text);
     const dates = /\b(year|venue|volume|published|journal|publication date)\b|发表|刊登|出版|期刊|卷号/i.test(text);
+    const record = paper && entries().find(item=>item.anchor===paper.id);
+    // Read the already validated snapshot at question time, including its source and cache date.
+    if (count || hIndex) {
+      const top = ranked.filter(r=>r.score===ranked[0].score && r.item.anchor.startsWith('paper-'));
+      const match = record || (top.length===1 && top[0].item);
+      if (count && !match && !hIndex && (top.length>1 || /\b(paper|article|study|publication)\b|这篇|该文/.test(query))) {
+        para(chinese ? '你指的是哪篇论文？' : 'Which paper do you mean?');
+        const choices = top.length ? top.map(row=>row.item) : entries().filter(item=>item.anchor.startsWith('paper-'));
+        choices.forEach(link);
+        return;
+      }
+      if (count && match) {
+        const value = content(document.getElementById(match.anchor),'[data-scholar-id]');
+        para(value && !/unavailable/i.test(value) ? value : chinese
+          ? '这篇论文暂无可核实的单篇引用数。' : 'No verified citation count is available for this paper.');
+        link(match);
+      }
+      if (hIndex || !match) {
+        const total = content(document,'#total_cit:not([hidden])');
+        const index = content(document,'#scholar-h:not([hidden])');
+        para([total,index].filter(Boolean).join('\n') || (chinese
+          ? '暂时无法核实个人主页的引用统计。' : 'No verified profile metrics are available.'));
+        if (hIndex && total && !index) para(chinese ? '暂无可核实的 h-index。' : 'The h-index is unavailable.');
+        link({anchor:'publications',title:chinese ? '论文与引用' : 'Publications and citations'});
+      }
+      return;
+    }
     function showRecord(item) {
       const article = document.getElementById(item.anchor);
       const citation = [content(article,'.journal'),content(article,'.online-date')].filter(Boolean).join('. ');
@@ -138,9 +175,8 @@
         const a = document.createElement('a');
         a.href = doi.href; a.textContent = doi.href; el.append(a);
       }
-      link(item);
+      if (!paper || !identifier) link(item);
     }
-    const record = paper && entries().find(item=>item.anchor===paper.id);
     if (record && (authors || identifier || dates || ranked.length || /\b(summary|summarize|results?|findings?|subject)\b|摘要|总结|结论/.test(query))) {
       showRecord(record);
     } else if (ranked.length) {
@@ -151,7 +187,7 @@
         else { para(summary(item)); link(item); }
       }
     } else {
-      para(chinese ? '公开资料中没有找到匹配内容。可尝试“滑坡”“台风”或“教育经历”。' :
+      para(chinese ? (paper ? '这篇论文的主页记录没有提供这项信息。' : '公开资料中没有找到匹配内容。可尝试“滑坡”“台风”或“教育经历”。') :
         paper ? 'No matching detail in this paper\'s homepage record.' : 'No matching homepage entry. Try a topic such as landslides, remote sensing, or teaching.');
       if (record) link(record);
     }
