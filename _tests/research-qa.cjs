@@ -76,6 +76,14 @@ const sizes = [[1440,900,true],[390,844,true],[320,640,false],[740,360,true],[10
         assert.equal(await result.locator('a').first().getAttribute('href'),'#paper-10-1016-j-envsoft-2026-107291');
         await input.fill('AGU 2026 posters');await input.press('Enter');
         assert.deepEqual(await result.locator('a').evaluateAll(links=>links.map(a=>a.hash)),['#agu26-nh43f-vr9085','#agu26-nh23f-vr9579']);
+        for (const [query,anchor] of [['NH43F-VR9085 的作者','#agu26-nh43f-vr9085'],['NH23F-VR9579 authors','#agu26-nh23f-vr9579']]) {
+          await input.fill(query);await input.press('Enter');
+          assert.match(await result.innerText(),/Qianyi Liu, Te Pei, Xiaolu Liu, Naresh Devineni, and Yingli Tian/);
+          assert.equal(await result.locator('a').first().getAttribute('href'),anchor);
+        }
+        await input.fill('NSF NHERI GSC Mini-Conference authors');await input.press('Enter');
+        assert.match(await result.locator('p').first().innerText(),/NSF NHERI GSC Mini-Conference/);
+        assert.doesNotMatch(await result.innerText(),/Yingli Tian/);
         for (const query of ['CIV330','CIV 330','岩土工程']) {
           await input.fill(query);await input.press('Enter');
           assert.match(await result.innerText(),/CIV 330 Introduction to Geotechnical Engineering/);

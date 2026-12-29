@@ -154,7 +154,13 @@ redirect_from:
     <article class="project presentation"{% if talk.id %} id="{{ talk.id | escape }}"{% endif %}>
       <p class="meta">{% if talk.month_day %}{{ talk.month_day | escape }}, {% endif %}{{ talk.year }} <span>{{ talk.meeting | escape }}</span>{% if talk.number %} <span>{{ talk.number | escape }}</span>{% endif %}</p>
       <div><h3>{{ talk.title | escape }}</h3>
-        {% if talk.url %}<a class="project-resource" href="{{ talk.url | escape }}">{{ talk.label | escape }} {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
+        {% if talk.authors %}<div class="authors">{{ talk.authors | markdownify }}</div>{% endif %}
+        {% if talk.abstract_url or talk.url %}
+          <div class="project-resources">
+            {% if talk.abstract_url %}<a class="project-resource" href="{{ talk.abstract_url | escape }}">Conference abstract<span class="sr-only"> for {{ talk.number | default: talk.title | escape }}</span> {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
+            {% if talk.url %}<a class="project-resource" href="{{ talk.url | escape }}">{{ talk.label | escape }} {% include academic-icon.html name="arrow-up-right" %}</a>{% endif %}
+          </div>
+        {% endif %}
       </div>
     </article>
   {% endfor %}

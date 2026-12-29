@@ -4,12 +4,16 @@
   meeting: "AGU26 · Virtual poster"
   number: "NH43F-VR9085"
   title: "Dual View Self-Supervised Learning for Landslide Susceptibility Mapping: Effects of Pretext Tasks on Predictive Performance and Stability"
+  authors: "**Qianyi Liu**, Te Pei, Xiaolu Liu, Naresh Devineni, and Yingli Tian"
+  abstract_url: "https://studio.m-anage.com/agu/agu26/meetingapp.cgi/Paper/2068954"
 - year: 2026
   id: "agu26-nh23f-vr9579"
   month_day: "December 8"
   meeting: "AGU26 · Virtual poster"
   number: "NH23F-VR9579"
   title: "A Spatial Validation and Explainable Machine Learning Framework for Identifying Spatially Varying Controls on Landslide Susceptibility"
+  authors: "**Qianyi Liu**, Te Pei, Xiaolu Liu, Naresh Devineni, and Yingli Tian"
+  abstract_url: "https://studio.m-anage.com/agu/agu26/meetingapp.cgi/Paper/2068876"
   url: "https://doi.org/10.22541/essoar.15014270/v1"
   label: "ESS Open Archive"
 - year: 2026

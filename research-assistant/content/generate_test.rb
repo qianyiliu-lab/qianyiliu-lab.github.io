@@ -60,6 +60,7 @@ class ResearchKnowledgeTest < Minitest::Test
     assert_includes topics["awards-news"], @data["talks"].first.fetch("meeting")
     @data["talks"].each do |talk|
       assert_includes topics["awards-news"], talk["number"] if talk["number"]
+      assert_includes topics["awards-news"], talk["authors"].delete("*") if talk["authors"]
     end
     @data["teaching"].each do |course|
       assert_includes topics["teaching"], course.fetch("title")

@@ -52,7 +52,8 @@ const shots = process.argv[3];
         assert.equal(await page.locator('#projects a[href="'+anchor+'"]').count(),1);
         assert.ok((await page.locator('#presentations '+anchor+' .meta').innerText()).includes(id.toUpperCase()));
       }
-      assert.equal(await page.locator('#agu26-nh23f-vr9579 a').getAttribute('href'),'https://doi.org/10.22541/essoar.15014270/v1');
+      const archive = page.locator('#agu26-nh23f-vr9579').getByRole('link',{name:'ESS Open Archive'});
+      assert.equal(await archive.getAttribute('href'),'https://doi.org/10.22541/essoar.15014270/v1');
       assert.equal(await page.locator('script[src*="leaflet.js"]').count(),0);
       await page.locator('.atlas-open').click();
       const dialog = page.locator('#research-atlas');

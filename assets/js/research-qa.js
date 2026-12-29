@@ -61,8 +61,8 @@
   let catalogue;
   function entries() {
     if (catalogue) return catalogue;
-    const list = [], add = (anchor,title,summary,tags='',zh='') => {
-      if (anchor && title && summary) list.push({anchor,title,summary,tags,zh});
+    const list = [], add = (anchor,title,summary,tags='',zh='',byline='') => {
+      if (anchor && title && summary) list.push({anchor,title,summary,tags,zh,byline});
     };
     for (const el of document.querySelectorAll('.paper[id]')) {
       add(el.id, content(el,'h4'), content(el,'.paper-takeaway') || content(el,'.journal'),
@@ -78,8 +78,10 @@
     section('biography','Research overview','.bio-lead','research study studies hazards geohazards background');
     section('contact','Contact','.email','contact email reach touch address collaboration');
     for (const talk of document.querySelectorAll('#presentations article')) {
-      const meeting = content(talk,'p');
-      add(talk.id || 'presentations', content(talk,'h3'), meeting, 'talk poster conference presentation meeting ' + meeting.replace(/\bAGU(\d{2})\b/g,'AGU 20$1'));
+      const meeting = content(talk,'.meta'), byline = content(talk,'.authors');
+      add(talk.id || 'presentations', content(talk,'h3'), meeting,
+        'talk poster conference presentation meeting ' + meeting.replace(/\bAGU(\d{2})\b/g,'AGU 20$1') +
+        (byline ? ' authors ' + byline : ''), '', byline);
     }
     for (const news of document.querySelectorAll('.news li')) {
       const summary = Array.from(news.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim();
@@ -184,7 +186,7 @@
       const matches = ranked.filter(r=>r.score>=ranked[0].score*.45);
       for (const {item} of translated ? [translated] : matches.slice(0,2)) {
         if (item.anchor.startsWith('paper-')) showRecord(item);
-        else { para(summary(item)); link(item); }
+        else { para(authors && item.byline || summary(item)); link(item); }
       }
     } else {
       para(chinese ? (paper ? '这篇论文的主页记录没有提供这项信息。' : '公开资料中没有找到匹配内容。可尝试“滑坡”“台风”或“教育经历”。') :

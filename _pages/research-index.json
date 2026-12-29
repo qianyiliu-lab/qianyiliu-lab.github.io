@@ -14,7 +14,7 @@ sitemap: false
 {% endfor %}{% endcapture %}
 {% capture news %}{% for n in site.data.news %}{% unless n.date == 'TODO' %}
 {{ n.date }}: {{ n.text }}{% endunless %}{% endfor %}{% for t in site.data.talks %}
-{{ t.meeting }}{% if t.number %}, {{ t.number }}{% endif %} ({% if t.month_day %}{{ t.month_day }}, {% endif %}{{ t.year }}): {{ t.title }}{% if t.url %} {{ t.url }}{% endif %}
+{{ t.meeting }}{% if t.number %}, {{ t.number }}{% endif %} ({% if t.month_day %}{{ t.month_day }}, {% endif %}{{ t.year }}): {{ t.title }}{% if t.authors %}. {{ t.authors | remove: '**' }}.{% endif %}{% if t.abstract_url %} {{ t.abstract_url }}{% endif %}{% if t.url %} {{ t.url }}{% endif %}
 {% endfor %}{% endcapture %}
 {% capture teaching %}{% for c in site.data.teaching %}
 {{ c.course }}: {{ c.title }}. {{ c.role }}, {{ c.institution }}{% if c.semester %}{% unless c.semester contains 'TODO' %}, {{ c.semester }}{% endunless %}{% endif %}.

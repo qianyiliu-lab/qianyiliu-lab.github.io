@@ -12,7 +12,7 @@ module ResearchKnowledge
     "research" => %w[title description keywords],
     "publications" => %w[status title authors venue year volume issue pages online doi takeaway],
     "education" => %w[program school year],
-    "talks" => %w[title meeting year month_day number],
+    "talks" => %w[title authors meeting year month_day number],
     "projects" => %w[title status summary methods],
     "news" => %w[date text],
     "teaching" => %w[course title role institution semester]
@@ -96,8 +96,9 @@ module ResearchKnowledge
 
     education = data.fetch("education").map { |row| %w[program school year].map { |k| prose(row.fetch(k)) }.join(", ") }
     talks = data.fetch("talks").map do |row|
-      [row.fetch("meeting"), row["number"], row["month_day"], row.fetch("year"), row.fetch("title")]
+      listing = [row.fetch("meeting"), row["number"], row["month_day"], row.fetch("year"), row.fetch("title")]
         .compact.map { |value| prose(value.to_s) }.join(", ")
+      row["authors"] ? "#{listing}. Authors: #{prose(row['authors'])}." : listing
     end
     topics = {
       "research" => ["Research in #{name}'s own words:", *research].join("\n"),

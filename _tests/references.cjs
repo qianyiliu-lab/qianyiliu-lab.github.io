@@ -89,7 +89,18 @@ async function checkRecords(page, bib, ris) {
       assert.ok(cv.equals(await readFile('assets/pdf/Qianyi_Liu_CV.pdf')),'published and local CV differ');
       const index = await (await page.request.get(new URL('/assets/data/research-index.json',base).href)).json();
       assert.match(index.publications,/\(2027\), 209, 107291\. Online December 2026/);
-      assert.match(index['awards-news'],/NH43F-VR9085/);
+      for (const [number,paper] of [['NH43F-VR9085','2068954'],['NH23F-VR9579','2068876']]) {
+        const poster = page.locator('#agu26-'+number.toLowerCase());
+        const url = 'https://studio.m-anage.com/agu/agu26/meetingapp.cgi/Paper/'+paper;
+        const authors = 'Qianyi Liu, Te Pei, Xiaolu Liu, Naresh Devineni, and Yingli Tian';
+        assert.equal(await poster.locator('.authors').innerText(),authors);
+        assert.equal(await poster.locator('.authors strong').textContent(),'Qianyi Liu');
+        assert.equal(await poster.getByRole('link',{name:'Conference abstract for '+number}).getAttribute('href'),url);
+        const listing = index['awards-news'].split('\n').find(s=>s.includes(number));
+        assert.ok(listing.includes(authors) && listing.includes(url));
+      }
+      assert.equal(await page.locator('#agu26-nh23f-vr9579').getByRole('link',{name:'ESS Open Archive'}).getAttribute('href'),
+        'https://doi.org/10.22541/essoar.15014270/v1');
       assert.match(index.teaching,/CIV 330: Introduction to Geotechnical Engineering/);
       assert.doesNotMatch(JSON.stringify(index),/TODO|TBD|file:\/\/|[A-Z]:\\/);
       const ids = await page.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
